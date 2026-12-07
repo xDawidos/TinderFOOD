@@ -71,6 +71,27 @@
   .loc.ok { border-color: #2fb36a99; }
   .loc button { margin-left: auto; padding: 8px 12px; border-radius: 10px; background: var(--card); color: var(--ink); font-weight: 700; font-size: 14px; white-space: nowrap; }
   .me { width: 36px; height: 36px; border-radius: 50%; background: #2f86b0; border: 3px solid #fff; display: grid; place-items: center; color: #fff; box-shadow: 0 3px 8px #0006; }
+  .aform label.l { display: block; color: #cfe0d6; font-size: 15px; margin: 14px 0 6px; }
+  .aform input.in { width: 100%; padding: 14px; border-radius: 14px; border: 2px solid transparent; font: inherit; font-size: 17px; background: var(--card); color: var(--ink); }
+  .aform input.in:focus { outline: none; border-color: var(--green); }
+  .check { display: flex; gap: 10px; align-items: center; color: #eef4f0; margin-top: 16px; font-size: 15px; }
+  .check input { width: 22px; height: 22px; accent-color: var(--green); }
+  .err { margin-top: 14px; padding: 10px 12px; border-radius: 12px; background: #e2463d33; color: #ffd8d4; font-size: 15px; }
+  .secondary { width: 100%; padding: 16px; border-radius: 16px; background: var(--card); color: var(--ink); font-size: 18px; font-weight: 700; margin-top: 10px; }
+  .linkbtn { display: block; margin: 8px auto 0; color: #fff; text-decoration: underline; padding: 10px; font-size: 15px; }
+  .demo { text-align: center; color: #cfe0d6; font-size: 14px; margin-top: 12px; }
+  .logo-mark.big { width: 132px; height: 132px; border-radius: 36px; }
+  .avatar { width: 58px; height: 58px; border-radius: 18px; background: var(--green); color: #fff; display: grid; place-items: center; font-size: 22px; font-weight: 800; flex: none; }
+  .acct { display: flex; align-items: center; gap: 14px; }
+  .acct b { font-size: 20px; display: block; }
+  .acct small { color: var(--muted); font-size: 14px; display: block; }
+  .pill { display: inline-block; margin-top: 3px; padding: 1px 8px; border-radius: 8px; background: #f2b63233; color: #8a6200; font-size: 14px; font-weight: 600; }
+  .open { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 6px; }
+  .week { margin-top: 4px; font-size: 14px; color: var(--muted); }
+  .week summary { cursor: pointer; padding: 4px 0; color: var(--ink); font-weight: 600; }
+  .week table { border-collapse: collapse; margin: 4px 0 2px; }
+  .week td { padding: 2px 14px 2px 0; }
+  .week tr.today td { color: var(--ink); font-weight: 700; }
   .ob-spacer { flex: 1; min-height: 18px; }
   .primary { width: 100%; padding: 17px; border-radius: 16px; background: var(--green); color: #fff; font-size: 19px; font-weight: 700;
     box-shadow: 0 6px 18px #0004; }
@@ -90,7 +111,8 @@
   #main { flex: 1; display: flex; flex-direction: column; min-height: 0; }
   .topbar { display: flex; align-items: center; gap: 10px; padding: 12px 14px 8px; color: #fff; }
   .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 19px; }
-  .brand .m { width: 34px; height: 34px; border-radius: 10px; background: var(--card); color: var(--bg); display: grid; place-items: center; transform: rotate(-6deg); }
+  .brand-s { width: 44px; height: 44px; border-radius: 13px; background: var(--card); display: grid; place-items: center; }
+  .brand .m { width: 38px; height: 38px; border-radius: 10px; background: var(--card); color: var(--bg); display: grid; place-items: center; transform: rotate(-6deg); }
   .prefs { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; justify-content: flex-end; padding: 6px 10px; border-radius: 999px;
     background: #ffffff18; color: #eef4f0; font-size: 14px; white-space: nowrap; overflow: hidden; }
   .prefs span { overflow: hidden; text-overflow: ellipsis; }
@@ -373,6 +395,7 @@ const ICONS = {
   sound: '<path d="M6 18 h8 l10 -9 v30 l-10 -9 h-8z"/><path d="M31 17 q5 7 0 14 M36 12 q9 12 0 24"/>',
   mute: '<path d="M6 18 h8 l10 -9 v30 l-10 -9 h-8z"/><path d="M32 18 l11 12 M43 18 l-11 12"/>',
   trash: '<path d="M8 12 h32 M19 12 v-5 h10 v5 M12 12 l2 30 h20 l2 -30"/>',
+  clock: '<path d="M24 5 a19 19 0 1 1 -0.01 0"/><path d="M24 13 v11 l8 5"/>',
   search: '<path d="M21 6 a14 14 0 1 1 -0.01 0"/><path d="M31 31 L43 43" stroke-width="4"/>',
   // level badges
   lv1: '<path d="M24 9 a15 15 0 1 1 -0.01 0"/><path d="M24 15 a9 9 0 1 1 -0.01 0" stroke-width="1.8"/><path d="M4 8 v10 a3 3 0 0 0 3 3 v20 M10 8 v10 a3 3 0 0 1 -3 3 M7 8 v8" stroke-width="2"/><path d="M42 8 q-5 6 -3 15 h3 v18" stroke-width="2"/>',
@@ -428,11 +451,43 @@ const CITIES = { 'warszawa': [52.2297, 21.0122], 'kraków': [50.0614, 19.9372], 
   window.PATTERN = `url("data:image/svg+xml,${encodeURIComponent(tile.replace('#dfe5e1', '#ffffff').replace('.17', '.22'))}")`;
 })();
 
+// ---- Logo: a heart shot through by a fork, like Cupid's arrow ------------------------------
+/** The logo as inline SVG: the fork's shaft passes behind the heart, its head and fletching in front. */
+function logoSVG(size = 64, ink = '#1f3a2e') {
+  return `<svg class="ic" viewBox="0 0 72 72" width="${size}" height="${size}" role="img" aria-label="Co na ząb?" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M7 65 L54 18" stroke="${ink}" stroke-width="3.6"/>
+    <g transform="translate(2 14) scale(.85)"><path d="M32 55 C14 43 6 33 6 23 a13 13 0 0 1 26 -7 a13 13 0 0 1 26 7 c0 10 -8 20 -26 32z" fill="#e2463d" stroke="#b3261e" stroke-width="2.4"/>
+      <path d="M14 22 a7 7 0 0 1 7 -6" stroke="#fff" stroke-opacity=".7" stroke-width="3"/></g>
+    <g transform="translate(54 18) rotate(45)" stroke="${ink}" stroke-width="3"><path d="M0 1 V-5"/><path d="M-7.5 -11 Q-7.5 -5 0 -5 Q7.5 -5 7.5 -11"/><path d="M-7.5 -11 V-21 M-2.5 -11 V-22 M2.5 -11 V-22 M7.5 -11 V-21"/></g>
+    <g transform="translate(9 63) rotate(45)" stroke="${ink}" stroke-width="2.8"><path d="M-5 3 L0 -2 L5 3 M-5 8.5 L0 3.5 L5 8.5"/></g></svg>`;
+}
+(function favicon() {
+  const l = document.createElement('link'); l.rel = 'icon';
+  l.href = 'data:image/svg+xml,' + encodeURIComponent(logoSVG(64).replace('<svg class="ic"', '<svg xmlns="http://www.w3.org/2000/svg"'));
+  document.head.appendChild(l);
+})();
+
+// ---- Accounts: a demo, kept on this device only, no server ----------------------------------
+const AUTH = 'conazab.auth';
+let auth = { users: [], current: null, guest: false };
+try { auth = Object.assign(auth, JSON.parse(localStorage.getItem(AUTH) || 'null') || {}); } catch (e) { /* first run */ }
+function saveAuth() { try { localStorage.setItem(AUTH, JSON.stringify(auth)); } catch (e) { /* full */ } }
+/** Not real security: a demo hash so the password is not stored as typed. */
+function pwHash(email, pw) { return Math.floor(hash01(email.toLowerCase() + '|' + pw) * 1e15).toString(36); }
+function me() { return auth.users.find(u => u.id === auth.current) || null; }
+let authView = null; // 'welcome' · 'signup' · 'login' · null
+
 // ---- Storage ------------------------------------------------------------------------------
-const KEY = 'conazab.v1';
+const GUEST_KEY = 'conazab.v1';
+let KEY = me() ? `${GUEST_KEY}.u.${auth.current}` : GUEST_KEY;
 const blank = () => ({ city: '', geo: null, prefs: { company: null, wait: null, cravings: [] }, matches: [], reviews: {}, stats: { swipes: 0, likes: 0 }, muted: false });
 let store = blank();
-try { store = Object.assign(blank(), JSON.parse(localStorage.getItem(KEY) || 'null') || {}); } catch (e) { /* first run */ }
+function loadStore() {
+  KEY = me() ? `${GUEST_KEY}.u.${auth.current}` : GUEST_KEY;
+  store = blank();
+  try { store = Object.assign(blank(), JSON.parse(localStorage.getItem(KEY) || 'null') || {}); } catch (e) { /* first run */ }
+}
+loadStore();
 function save() {
   try { localStorage.setItem(KEY, JSON.stringify(store)); return true; }
   catch (e) { toast('Brak miejsca w pamięci przeglądarki'); return false; }
@@ -505,13 +560,80 @@ function obDots(n) { return `<div class="ob-dots">${[0, 1, 2, 3, 4].map(i => `<i
 function obTop(n) {
   return `<div class="ob-top">${n > 0 ? `<button class="ob-back" data-ob="back">${svg('back', 18)} Wstecz</button>` : '<span></span>'}${obDots(n)}</div>`;
 }
+function renderAuth() {
+  const el = $('#onboard'), u = auth.users;
+  if (authView === 'welcome') {
+    el.innerHTML = `<div class="logo"><div class="logo-mark big">${logoSVG(104)}</div><h1>${TITLE}</h1><p>Swipe'uj knajpy, aż trafisz na match.</p></div>
+      <div class="ob-spacer"></div>
+      <button class="primary" data-a="signup">Załóż konto</button>
+      <button class="secondary" data-a="login">Mam konto — zaloguj się</button>
+      <button class="linkbtn" data-a="guest">Kontynuuj bez konta</button>
+      <div class="demo">Wersja demo: konta zapisują się tylko na tym urządzeniu.</div>`;
+    return;
+  }
+  const up = authView === 'signup';
+  el.innerHTML = `<div class="ob-top"><button class="ob-back" data-a="welcome">${svg('back', 18)} Wstecz</button><div class="brand-s">${logoSVG(40)}</div></div>
+    <form class="aform ob-step" id="authForm" novalidate><h2>${up ? 'Załóż konto' : 'Zaloguj się'}</h2>
+      <p class="sub">${up ? 'Twoje matche, oceny i poziom smakosza w jednym miejscu.' : 'Witaj z powrotem, głodomorze!'}</p>
+      ${up ? '<label class="l" for="aName">Imię</label><input class="in" id="aName" autocomplete="given-name" placeholder="np. Ola">' : ''}
+      <label class="l" for="aMail">E-mail</label><input class="in" id="aMail" type="email" autocomplete="email" placeholder="ty@example.com">
+      <label class="l" for="aPw">Hasło</label><input class="in" id="aPw" type="password" autocomplete="${up ? 'new-password' : 'current-password'}" placeholder="${up ? 'co najmniej 6 znaków' : ''}">
+      ${up ? '<label class="check"><input type="checkbox" id="aOk"> Akceptuję regulamin (wersja demo)</label>' : '<button type="button" class="linkbtn" data-a="forgot" style="margin:6px 0 0;padding:6px 0">Nie pamiętasz hasła?</button>'}
+      <div class="err hidden" id="aErr"></div>
+      <div style="height:20px"></div>
+      <button class="primary" type="submit" id="aGo">${up ? 'Utwórz konto' : 'Zaloguj'}</button>
+      <button type="button" class="linkbtn" data-a="${up ? 'login' : 'signup'}">${up ? 'Masz już konto? Zaloguj się' : 'Nie masz konta? Załóż je'}</button>
+      <div class="demo">Wersja demo: bez serwera, dane zostają na tym urządzeniu.${u.length && !up ? ` Kont na tym urządzeniu: ${u.length}.` : ''}</div></form>`;
+  $('#authForm').addEventListener('submit', e => { e.preventDefault(); up ? doSignup() : doLogin(); });
+  if (!matchMedia('(pointer:coarse)').matches) (up ? $('#aName') : $('#aMail')).focus();
+}
+function authErr(msg) { const e = $('#aErr'); e.textContent = msg; e.classList.remove('hidden'); sfx.nope(); }
+function authBusy(label) { const b = $('#aGo'); b.disabled = true; b.textContent = label; }
+function enterAs(user, msg) {
+  auth.current = user ? user.id : null; auth.guest = !user; saveAuth();
+  loadStore(); muted = !!store.muted; setMuted(muted);
+  authView = null; obStep = store.city ? 1 : 0; locState = 'idle';
+  renderOnboard(); if (msg) toast(msg, 'heart');
+}
+function doSignup() {
+  const name = $('#aName').value.trim(), mail = $('#aMail').value.trim().toLowerCase(), pw = $('#aPw').value;
+  if (name.length < 2) return authErr('Podaj imię (co najmniej 2 litery).');
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(mail)) return authErr('To nie wygląda na adres e-mail.');
+  if (pw.length < 6) return authErr('Hasło musi mieć co najmniej 6 znaków.');
+  if (!$('#aOk').checked) return authErr('Zaakceptuj regulamin, żeby założyć konto.');
+  if (auth.users.some(u => u.email === mail)) return authErr('Konto z tym e-mailem już istnieje — zaloguj się.');
+  authBusy('Tworzę konto…');
+  setTimeout(() => {
+    const user = { id: Date.now().toString(36), name, email: mail, pw: pwHash(mail, pw), created: Date.now() };
+    auth.users.push(user);
+    // a guest's matches and ratings move onto the first account made on this device
+    let moved = false;
+    try {
+      const guest = localStorage.getItem(GUEST_KEY);
+      if (guest && auth.users.length === 1) { const g = JSON.parse(guest); if (g.matches?.length || Object.keys(g.reviews || {}).length) { localStorage.setItem(`${GUEST_KEY}.u.${user.id}`, guest); moved = true; } }
+    } catch (e) { /* nothing to move */ }
+    enterAs(user, `Cześć, ${name}! Konto gotowe${moved ? ' — Twoje matche i oceny są na nim' : ''}.`);
+    sfx.yum();
+  }, tune.auth_delay * 1000);
+}
+function doLogin() {
+  const mail = $('#aMail').value.trim().toLowerCase(), pw = $('#aPw').value;
+  if (!mail || !pw) return authErr('Wpisz e-mail i hasło.');
+  authBusy('Loguję…');
+  setTimeout(() => {
+    const user = auth.users.find(u => u.email === mail && u.pw === pwHash(mail, pw));
+    if (!user) { $('#aGo').disabled = false; $('#aGo').textContent = 'Zaloguj'; return authErr('Nieprawidłowy e-mail lub hasło.'); }
+    enterAs(user, `Witaj z powrotem, ${user.name}!`); sfx.yum();
+  }, tune.auth_delay * 1000);
+}
 function renderOnboard() {
   scene = 'title';
   show('#onboard');
+  if (authView) { renderAuth(); return; }
   const el = $('#onboard'), p = store.prefs;
   if (obStep === 0) {
     el.innerHTML = `${obTop(0)}
-      <div class="logo"><div class="logo-mark">${svg('fork', 62)}</div><h1>${TITLE}</h1><p>Swipe'uj knajpy, aż trafisz na match.</p></div>
+      <div class="logo"><div class="logo-mark">${logoSVG(76)}</div><h1>${TITLE}</h1><p>Swipe'uj knajpy, aż trafisz na match.</p></div>
       <div class="ob-step"><h2>Gdzie dziś jesz?</h2><p class="sub">Wpisz swoje miasto — poszukamy lokali w okolicy centrum.</p>
       <label class="field">${svg('search', 22)}<input id="cityIn" placeholder="np. Kraków" autocomplete="off" value="${esc(store.city)}"></label>
       <div class="chips">${Object.keys(CITIES).map(c => `<button class="chip" data-city="${c}">${c[0].toUpperCase() + c.slice(1)}</button>`).join('')}</div></div>
@@ -562,6 +684,12 @@ function obNext() {
 $('#onboard').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   const p = store.prefs;
+  if (b.dataset.a) {
+    const a = b.dataset.a;
+    if (a === 'guest') { enterAs(null); return; }
+    if (a === 'forgot') { toast('W wersji demo hasła nie da się zresetować — załóż nowe konto.'); return; }
+    authView = a; sfx.tap(); renderOnboard(); return;
+  }
   if (b.dataset.city) { const c = b.dataset.city; $('#cityIn').value = c[0].toUpperCase() + c.slice(1); obNext(); return; }
   if (b.dataset.company) { p.company = b.dataset.company; save(); obNext(); return; }
   if (b.dataset.wait) { p.wait = b.dataset.wait === '1'; save(); obNext(); return; }
@@ -577,6 +705,59 @@ $('#onboard').addEventListener('click', e => {
   else if (a === 'city') { obStep = 0; renderOnboard(); }
   else if (a === 'next' || a === 'go') obNext();
 });
+
+// ---- Opening hours (OSM opening_hours) ------------------------------------------------------
+const DAYS = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'], DAY_PL = ['Pon', 'Wt', 'Śr', 'Czw', 'Pt', 'Sob', 'Nd'];
+const DAY_IN = ['w poniedziałek', 'we wtorek', 'w środę', 'w czwartek', 'w piątek', 'w sobotę', 'w niedzielę'];
+/** The common forms of opening_hours as 7 days (Monday first) of [from, to] minutes; null when it cannot read it. */
+function parseHours(str) {
+  if (!str) return null;
+  if (/^\s*24\/7\s*$/.test(str)) return Array.from({ length: 7 }, () => [[0, 1440]]);
+  const week = Array.from({ length: 7 }, () => []), D = '(?:Mo|Tu|We|Th|Fr|Sa|Su)';
+  for (let rule of str.split(';')) {
+    rule = rule.trim(); if (!rule || /^(PH|SH)\b/.test(rule)) continue;
+    const m = rule.match(new RegExp(`^(${D}(?:-${D})?(?:,${D}(?:-${D})?)*)?\\s*(.*)$`));
+    let days = [];
+    if (m[1]) for (const part of m[1].split(',')) {
+      const [a, b] = part.split('-').map(d => DAYS.indexOf(d));
+      if (b === undefined) days.push(a); else for (let d = a; ; d = (d + 1) % 7) { days.push(d); if (d === b) break; }
+    } else days = [0, 1, 2, 3, 4, 5, 6];
+    const times = m[2].replace(/^,\s*(PH|SH)\s*/, '').trim();
+    if (/^(off|closed)$/i.test(times)) { days.forEach(d => { week[d] = []; }); continue; }
+    const ranges = [];
+    for (const t of times.split(',')) {
+      const r = t.trim().match(/^(\d{1,2}):(\d{2})\s*-\s*(\d{1,2}):(\d{2})\+?$/);
+      if (!r) return null;
+      const a = +r[1] * 60 + +r[2]; let b = +r[3] * 60 + +r[4];
+      if (b <= a) b += 1440;
+      ranges.push([a, b]);
+    }
+    days.forEach(d => { week[d] = ranges; });
+  }
+  return week;
+}
+const hm = m => (m % 1440 === 0 && m > 0) ? 'północy' : `${Math.floor(m / 60) % 24}:${String(m % 60).padStart(2, '0')}`;
+/** Open now, and until when; or when it opens next. */
+function hoursNow(week, now = new Date()) {
+  const d = (now.getDay() + 6) % 7, t = now.getHours() * 60 + now.getMinutes();
+  for (const [, b] of week[(d + 6) % 7]) if (b > 1440 && t < b - 1440) return { open: true, until: b - 1440, left: b - 1440 - t };
+  for (const [a, b] of week[d]) if (t >= a && t < b) return { open: true, until: b, left: b - t };
+  for (let k = 0; k < 8; k++) {
+    const list = week[(d + k) % 7].filter(([a]) => k > 0 || a > t).sort((x, y) => x[0] - y[0]);
+    if (list.length) return { open: false, at: list[0][0], inDays: k, day: (d + k) % 7 };
+  }
+  return { open: false };
+}
+function hoursHTML(p) {
+  const week = parseHours(p.hours);
+  if (!week) return `<div class="open"><span class="q mid">${svg('clock', 14)} ${p.hours ? esc(p.hours) : 'Brak godzin otwarcia w danych'}</span></div>`;
+  const n = hoursNow(week), today = (new Date().getDay() + 6) % 7;
+  const chip = n.open
+    ? (n.left <= tune.closing_soon ? `<span class="q mid">${svg('clock', 14)} Otwarte · zamyka się za ${n.left} min</span>` : `<span class="q low">${svg('clock', 14)} Otwarte · do ${hm(n.until)}</span>`)
+    : `<span class="q high">${svg('clock', 14)} Zamknięte${n.at != null ? ` · otwiera ${n.inDays === 0 ? '' : n.inDays === 1 ? 'jutro ' : DAY_IN[n.day] + ' '}o ${hm(n.at)}` : ''}</span>`;
+  const rows = week.map((r, i) => `<tr class="${i === today ? 'today' : ''}"><td>${DAY_PL[i]}</td><td>${r.length ? r.map(([a, b]) => `${hm(a).replace('północy', '0:00')}–${hm(b).replace('północy', '24:00')}`).join(', ') : 'zamknięte'}</td></tr>`).join('');
+  return `<div class="open">${chip}</div><details class="week"><summary>Godziny otwarcia</summary><table>${rows}</table></details>`;
+}
 
 // ---- Distance and the user's location ------------------------------------------------------
 /** The search radius in metres: the slider's value, kept inside its range. */
@@ -699,6 +880,14 @@ const SAMPLE_NAMES = {
   vege: ['Zielona Miska', 'Wege Bistro Rzodkiewka', 'Vegan Gang'], coffee: ['Kawiarnia Ziarenko', 'Cukiernia Pączek', 'Café Rynek'],
   icecream: ['Lodziarnia Mroźna', 'Gelato Bianco', 'Lody Tradycyjne'], steak: ['Stek i Ogień', 'Grill Bar Rożen', 'Steakhouse Ranczo'],
 };
+const SAMPLE_HOURS = {
+  restaurant: ['Mo-Th 12:00-22:00; Fr-Sa 12:00-23:00; Su 12:00-21:00', 'Tu-Su 13:00-22:00; Mo off', 'Mo-Su 11:00-22:00'],
+  fast_food: ['Mo-Su 10:00-23:00', 'Mo-Th 11:00-23:00; Fr-Sa 11:00-03:00; Su 12:00-22:00'],
+  cafe: ['Mo-Fr 08:00-19:00; Sa-Su 09:00-20:00', 'Mo-Su 07:30-18:00'],
+  ice_cream: ['Mo-Su 11:00-21:00', 'Mo-Su 12:00-20:00'],
+  bar: ['Mo-Th 16:00-01:00; Fr-Sa 16:00-03:00; Su off', 'Mo-Su 17:00-00:00'],
+  pub: ['Mo-Su 15:00-02:00'],
+};
 function samplePlaces(center, geo, R) {
   seed = Math.floor(hash01(store.city.toLowerCase()) * 1e9) || 1;
   const out = [], amen = { coffee: 'cafe', icecream: 'ice_cream', kebab: 'fast_food', burger: 'fast_food' };
@@ -706,12 +895,12 @@ function samplePlaces(center, geo, R) {
     const a = rng() * Math.PI * 2, r = 60 + rng() * (R * 0.95 - 60);
     const lat = center.lat + (r * Math.cos(a)) / 111320, lon = center.lon + (r * Math.sin(a)) / (111320 * Math.cos(center.lat * Math.PI / 180));
     const amenity = /bar mleczny/i.test(n) ? 'restaurant' : amen[cat] || (i === 2 && cat === 'steak' ? 'restaurant' : 'restaurant');
-    out.push(fromOSM({ type: 'sample', id: `${cat}${i}`, lat, lon, tags: { name: n, amenity, cuisine: FOOD[cat].cuisine[0], outdoor_seating: rng() < .5 ? 'yes' : 'no', highchair: rng() < .4 ? 'yes' : 'no' } }, center, geo));
+    out.push(fromOSM({ type: 'sample', id: `${cat}${i}`, lat, lon, tags: { name: n, amenity, opening_hours: /bar mleczny/i.test(n) ? 'Mo-Fr 07:00-19:00; Sa 09:00-17:00; Su off' : SAMPLE_HOURS[amenity][Math.floor(rng() * SAMPLE_HOURS[amenity].length)], cuisine: FOOD[cat].cuisine[0], outdoor_seating: rng() < .5 ? 'yes' : 'no', highchair: rng() < .4 ? 'yes' : 'no' } }, center, geo));
   });
   ['Winiarnia Pod Dzwonem', 'Bar Na Stojaka', 'Pub Stara Piwnica', 'Enoteka Vino Rosso'].forEach((n, i) => {
     const a = rng() * Math.PI * 2, r = 60 + rng() * (R * 0.95 - 60);
     out.push(fromOSM({ type: 'sample', id: `bar${i}`, lat: center.lat + r * Math.cos(a) / 111320, lon: center.lon + r * Math.sin(a) / (111320 * Math.cos(center.lat * Math.PI / 180)),
-      tags: { name: n, amenity: i === 2 ? 'pub' : 'bar', cuisine: i % 3 === 0 ? 'wine' : '' } }, center, geo));
+      tags: { name: n, amenity: i === 2 ? 'pub' : 'bar', opening_hours: SAMPLE_HOURS[i === 2 ? 'pub' : 'bar'][i % 2 ? 1 : 0], cuisine: i % 3 === 0 ? 'wine' : '' } }, center, geo));
   });
   return out;
 }
@@ -826,7 +1015,7 @@ function sampleReviews(p) {
   return out;
 }
 function allReviews(p) {
-  const mine = (store.reviews[p.id] || []).map(r => ({ ...r, who: 'Ty', me: true }));
+  const mine = (store.reviews[p.id] || []).map(r => ({ ...r, who: me()?.name || 'Ty', me: true }));
   return [...mine, ...sampleReviews(p)].sort((a, b) => b.date - a.date);
 }
 function myPhotos(p) { return (store.reviews[p.id] || []).slice().reverse().flatMap(r => r.photos || []); }
@@ -863,7 +1052,8 @@ function cardHTML(p, back = false) {
       <div class="stamp nope">NOPE</div><div class="stamp yum">MNIAM</div></div>
     <div class="info"><h3>${esc(p.name)}</h3>
       <div class="meta"><span>${esc(p.kind)}</span><span>· ${distLbl(p)}</span><span class="q ${qc}">${svg(qc === 'high' ? 'wait' : 'quick', 14)} kolejka ~${w} min</span></div>
-      ${p.street || p.hours ? `<div class="hours">${esc([p.street, p.hours].filter(Boolean).join(' · '))}</div>` : ''}
+      ${hoursHTML(p)}
+      ${p.street ? `<div class="hours">${esc(p.street)}</div>` : ''}
       <div class="rate"><div class="src">Google<small>szacunkowo</small></div>${starsHTML(g.v)}<span class="num">${g.v.toFixed(1).replace('.', ',')}</span><span class="cnt">${g.n} ${plural(g.n, 'opinia', 'opinie', 'opinii')}</span></div>
       <div class="rate"><div class="src">Co na ząb?<small>użytkownicy</small></div>${revs.length ? `${starsHTML(app)}<span class="num">${app.toFixed(1).replace('.', ',')}</span><span class="cnt">${revs.length} ${plural(revs.length, 'opinia', 'opinie', 'opinii')}</span>` : '<span class="cnt">Brak ocen — bądź pierwszy!</span>'}</div>
       <div class="revs"><h4>Ostatnie opinie</h4>${revs.slice(0, 3).map(r => `<div class="rev"><div class="who"><b>${esc(r.who)}</b>${r.me ? '<span class="me">Ty</span>' : ''}${starsHTML(r.stars, 14)}<span>${ago(r.date)}</span></div>${r.text ? `<p>${esc(r.text)}</p>` : ''}</div>`).join('') || '<div class="empty-revs">Nikt jeszcze nie ocenił tego miejsca.</div>'}</div>
@@ -1170,7 +1360,13 @@ function renderProfile() {
   const { pts, revs, photos } = points(), li = levelIdx(pts), L0 = LEVELS[li], nx = LEVELS[li + 1];
   const lo = L0.key ? tune[L0.key] : 0, hi = nx ? tune[nx.key] : lo;
   const pct = nx ? Math.round((pts - lo) / Math.max(1, hi - lo) * 100) : 100;
-  $('#profile').innerHTML = `<div class="h2">Profil</div>
+  const u = me(), ini = u ? u.name.split(/\s+/).map(w => w[0]).join('').slice(0, 2).toUpperCase() : '?';
+  const acct = u
+    ? `<div class="pcard"><div class="acct"><div class="avatar">${esc(ini)}</div><div><b>${esc(u.name)}</b><small>${esc(u.email)}</small><span class="pill">Konto demo</span></div></div>
+       <div class="m-btns"><button class="sb" data-p="logout">${svg('out', 18)} Wyloguj</button></div></div>`
+    : `<div class="pcard"><div class="acct"><div class="avatar" style="background:#7d8b84">${svg('user', 30)}</div><div><b>Gość</b><small>Załóż konto, żeby matche i oceny miały właściciela.</small></div></div>
+       <div class="m-btns"><button class="sb eat" data-p="signup">Załóż konto</button><button class="sb" data-p="login">Zaloguj się</button></div></div>`;
+  $('#profile').innerHTML = `<div class="h2">Profil</div>${acct}
     <div class="pcard"><div class="lvl-top"><div class="badge" style="background:${L0.color}">${svg(L0.icon, 46)}</div><div><small>Twój poziom</small><b>${L0.name}</b><small>${pts} pkt · ${L0.sub}</small></div></div>
       <div class="bar"><i style="width:${pct}%"></i></div><div class="bar-txt">${nx ? `Jeszcze ${hi - pts} pkt do poziomu <b>${nx.name}</b>` : 'Najwyższy poziom — miasto należy do Ciebie!'}</div></div>
     <div class="pcard"><div class="stats"><div><b>${store.stats.swipes}</b><span>swipe'ów</span></div><div><b>${store.matches.length}</b><span>matchy</span></div><div><b>${revs}</b><span>ocen</span></div><div><b>${photos}</b><span>zdjęć</span></div></div></div>
@@ -1183,6 +1379,8 @@ function renderProfile() {
 $('#profile').addEventListener('click', e => {
   const b = e.target.closest('[data-p]'); if (!b) return;
   if (b.dataset.p === 'city') { obStep = 0; renderOnboard(); }
+  if (b.dataset.p === 'logout') { auth.current = null; auth.guest = false; saveAuth(); location.reload(); }
+  if (b.dataset.p === 'signup' || b.dataset.p === 'login') { authView = b.dataset.p; renderOnboard(); }
   if (b.dataset.p === 'wipe' && confirm('Usunąć wszystkie matche, oceny i zdjęcia?')) {
     Object.values(store.reviews).flat().forEach(r => (r.photos || []).forEach(photoDel));
     store = blank(); save(); location.reload();
@@ -1203,7 +1401,7 @@ function renderNav() {
 $('#nav').addEventListener('click', e => { const b = e.target.closest('[data-tab]'); if (b) { sfx.tap(); openTab(b.dataset.tab); } });
 $('#prefsBtn').addEventListener('click', () => { obStep = 1; renderOnboard(); });
 $('#muteBtn').addEventListener('click', () => setMuted(!muted));
-$('#brandMark').innerHTML = svg('fork', 24);
+$('#brandMark').innerHTML = logoSVG(30);
 document.querySelector('.brand').insertAdjacentHTML('beforeend', '<span>Co na ząb?</span>');
 function openMain(tab) { show('#main'); renderTop(); openTab(tab); }
 function openTab(t) {
@@ -1230,7 +1428,8 @@ function renderFigures() {
   $('#figures').innerHTML = group('Jedzenie', [...FOODS.map(f => [f.id, f.name, f.color]), ['other', 'Kuchnia różna'], ['pasta', 'Makaron (doodle)']])
     + group('Towarzystwo i kolejka', [['solo', 'Sam'], ['date', 'Randka'], ['family', 'Rodzina'], ['wait', 'Mogę czekać'], ['quick', 'Bez kolejki']])
     + group('Przyciski i nawigacja', [['x', 'Odrzuć', '#e2463d'], ['fork', 'Biorę!', '#2fb36a'], ['cards', 'Swipe'], ['map', 'Mapa'], ['heart', 'Matche'], ['user', 'Profil'], ['pin', 'Pinezka', '#e2463d'], ['camera', 'Zdjęcie'], ['star', 'Gwiazdka', '#f2b632']])
-    + group('Poziomy', LEVELS.map(l => [l.icon, l.name, l.color]));
+    + group('Poziomy', LEVELS.map(l => [l.icon, l.name, l.color]))
+    + `<h2>Logo</h2><div class="figgrid"><div class="fig">${logoSVG(72)}Co na ząb?</div><div class="fig"><span style="color:#2fb36a">${svg('clock', 56)}</span>Godziny</div></div>`;
   $('#figures').classList.remove('hidden');
 }
 
@@ -1239,7 +1438,7 @@ function step() {
   if (pressed('KeyM')) { setMuted(!muted); hit.delete('KeyM'); }
   state.t += STEP;
   if (pressed('Escape') && overlayKind) closeOverlay();
-  else if (scene === 'title') {
+  else if (scene === 'title' && !authView) {
     if (pressed('Enter')) { if (obStep === 4) { save(); search(); } else if (obStep <= 1) obNext(); }
   } else if (scene === 'play') {
     if (overlayKind === 'match' && (pressed('Enter') || pressed('Space') || pressed('ArrowRight') || pressed('ArrowLeft'))) closeOverlay();
@@ -1272,8 +1471,7 @@ window.game = {
 reset();
 setMuted(muted);
 if (params.get('scene') === 'figures') { scene = 'figures'; renderFigures(); }
-else if (store.city && store.prefs.company) { obStep = 1; renderOnboard(); }
-else { obStep = 0; renderOnboard(); }
+else { authView = !me() && !auth.guest ? 'welcome' : null; obStep = store.city && store.prefs.company ? 1 : 0; renderOnboard(); }
 last = clock.now();
 if (params.get('manual') !== '1') { requestAnimationFrame(frame); setInterval(timer, 50); }
 </script>

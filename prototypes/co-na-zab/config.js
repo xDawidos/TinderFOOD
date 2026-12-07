@@ -21,6 +21,9 @@ window.CONFIG = {
   mirror_stagger: { value: 4, min: 0, max: 15, step: 0.5 },          // seconds before the next Overpass mirror joins the race
   cache_days: { value: 7, min: 0, max: 60, step: 1 },                // a city's places are reused this long before a fresh search
 
+  closing_soon: { value: 45, min: 0, max: 180, step: 5 },           // minutes before closing when a card warns "zamyka się za"
+  auth_delay: { value: 0.7, min: 0, max: 3, step: 0.1 },             // seconds the demo sign-up and log-in pretend to talk to a server
+
   // --- Queue filter ---
   queue_limit: { value: 15, min: 0, max: 60, step: 1 },              // minutes; "nie chcę czekać" drops places whose usual wait is longer
   queue_popular_bonus: { value: 14, min: 0, max: 40, step: 1 },      // minutes added for chain/brand/very central places

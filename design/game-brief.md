@@ -33,6 +33,7 @@ po zjedzeniu aplikacja pyta o ocenę i o dodanie zdjęć posiłków. Zdjęcia po
 After play: wyświetla się mapa z kanjpami ale knajpy są fikcyjne. Wszystko działa, podoba mi się element muzyczny i grafika. Rób dalej
 After play: problem jest taki, że serwery openmap chyba w ogóle nie odpowidają. Długofalowo planujemy przenieść się na googlemaps API
 After play: dodaj teraz odległości od lokalizacji. po zanzaczeniu miasta jest prośba o info w formie suwaka do jakiej odlegości szukać. Apka pobiera od użytkownika lokalizacje i szuka tylko w podanym obszarze
+After play: dodaj godziny otwarcia w restauracjach i logo. Logo to serduszko przez które przechodzi widelec w stylu strzały amora. Dodaj mockujące zakładanie konta i login też mockujący.
 
 **Pitch:** Tinder dla jedzenia: wpisujesz miasto, mówisz z kim idziesz i na co masz ochotę, i swipe'ujesz prawdziwe knajpy, aż trafisz na match.
 
@@ -76,6 +77,9 @@ Aplikacja, nie gra: brak trudności. Napięcie daje skończona talia: gdy karty 
 - [x] Moje matche z „Zjadłem!”: gwiazdki, opinia, zdjęcia posiłku (zapisywane w przeglądarce, zmniejszane), dokładane jako kolejne fotki karty
 - [x] Odporne wyszukiwanie: wbudowane współrzędne dużych miast, Nominatim i Photon, kilka serwerów Overpass naraz, zapis lokali miasta na 7 dni, baner z powodem i „Spróbuj ponownie”
 - [x] Zasięg i lokalizacja: po mieście suwak „Jak daleko szukać?” (300 m – 10 km, czas pieszo/autem), prośba o lokalizację; szukanie tylko w tym promieniu wokół Ciebie (albo od centrum, gdy brak zgody lub jesteś daleko), „X km od Ciebie” na kartach, obszar i Twoja pozycja na mapie, nawigacja Google Maps, „Zwiększ zasięg” na końcu talii
+- [x] Godziny otwarcia na karcie: „Otwarte · do 22:00”, „zamyka się za 30 min”, „Zamknięte · otwiera jutro o 13:00” i rozwijany tydzień (z OSM opening_hours; przykładowe lokale mają przykładowe godziny)
+- [x] Logo: serce przebite widelcem jak strzałą amora (ekran startowy, pasek górny, ikona karty przeglądarki)
+- [x] Konto demo: ekran powitalny, zakładanie konta i logowanie z walidacją, tryb gościa, wylogowanie, dane osobno dla każdego konta, bez serwera
 - [x] Profil: miasto (zmiana), statystyki, poziomy (Głodomór, Odkrywca smaków, Smakosz, Znawca smaków, Lokalny krytyk) z paskiem postępu *(names guessed)*
 
 ## Your systems
@@ -89,7 +93,8 @@ Aplikacja, nie gra: brak trudności. Napięcie daje skończona talia: gdy karty 
 - profil z poziomami · in the slice
 - oceny Google · thin stand-in *(guessed)*
 - opinie innych użytkowników · thin stand-in *(guessed)*
-- logowanie · later
+- logowanie · thin stand-in (konto demo bez serwera)
+- godziny otwarcia · in the slice
 
 ## Keep
 - element muzyczny *(you said)* · pins: volume 0.4
@@ -99,7 +104,7 @@ Aplikacja, nie gra: brak trudności. Napięcie daje skończona talia: gdy karty 
 - emotikonki zamiast ikon (ikony rysowane w SVG)
 
 ## Out of scope
-- logowanie i konta: grow it
+- prawdziwe konta na serwerze (logowanie przez internet, reset hasła): needs a server
 - wspólna baza opinii i zdjęć na serwerze: needs a server (na razie przykładowe opinie innych i Twoje w przeglądarce)
 - prawdziwe oceny Google (wymagają klucza Places API): add it as a feature (plan: przejście na Google Maps API, gdy będzie klucz)
 - natywna aplikacja na telefon: grow it (na razie strona mobilna w przeglądarce)
