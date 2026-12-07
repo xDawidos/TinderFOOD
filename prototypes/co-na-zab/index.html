@@ -61,6 +61,16 @@
   .food.sel { background: var(--card); color: var(--ink); border-color: var(--green); }
   .food.sel .ic { color: var(--fc); }
   .food.any { grid-column: span 3; flex-direction: row; justify-content: center; }
+  .dist { background: var(--card); color: var(--ink); border-radius: 18px; padding: 16px 18px 12px; box-shadow: 0 6px 18px #0003; }
+  .dist-val { font-size: 40px; font-weight: 800; text-align: center; line-height: 1.1; }
+  .dist-walk { text-align: center; color: var(--muted); font-size: 15px; margin-bottom: 8px; }
+  .dist input { width: 100%; height: 34px; accent-color: var(--green); }
+  .scale { display: flex; justify-content: space-between; color: var(--muted); font-size: 14px; }
+  .loc { margin-top: 14px; display: flex; gap: 12px; align-items: center; padding: 13px 14px; border-radius: 16px; background: #ffffff14;
+    border: 1px solid #ffffff2a; color: #eef4f0; font-size: 15px; }
+  .loc.ok { border-color: #2fb36a99; }
+  .loc button { margin-left: auto; padding: 8px 12px; border-radius: 10px; background: var(--card); color: var(--ink); font-weight: 700; font-size: 14px; white-space: nowrap; }
+  .me { width: 36px; height: 36px; border-radius: 50%; background: #2f86b0; border: 3px solid #fff; display: grid; place-items: center; color: #fff; box-shadow: 0 3px 8px #0006; }
   .ob-spacer { flex: 1; min-height: 18px; }
   .primary { width: 100%; padding: 17px; border-radius: 16px; background: var(--green); color: #fff; font-size: 19px; font-weight: 700;
     box-shadow: 0 6px 18px #0004; }
@@ -491,7 +501,7 @@ function reset() {
 function show(id) {
   ['#onboard', '#loading', '#main'].forEach(s => $(s).classList.toggle('hidden', s !== id));
 }
-function obDots(n) { return `<div class="ob-dots">${[0, 1, 2, 3].map(i => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</div>`; }
+function obDots(n) { return `<div class="ob-dots">${[0, 1, 2, 3, 4].map(i => `<i class="${i <= n ? 'on' : ''}"></i>`).join('')}</div>`; }
 function obTop(n) {
   return `<div class="ob-top">${n > 0 ? `<button class="ob-back" data-ob="back">${svg('back', 18)} Wstecz</button>` : '<span></span>'}${obDots(n)}</div>`;
 }
@@ -507,17 +517,29 @@ function renderOnboard() {
       <div class="chips">${Object.keys(CITIES).map(c => `<button class="chip" data-city="${c}">${c[0].toUpperCase() + c.slice(1)}</button>`).join('')}</div></div>
       <div class="ob-spacer"></div><button class="primary" data-ob="next">Dalej</button>`;
   } else if (obStep === 1) {
-    el.innerHTML = `${obTop(1)}<div class="ob-step"><h2>Z kim idziesz?</h2><p class="sub">${esc(store.city)} · dobierzemy klimat lokalu.</p>
-      <div class="tiles">${Object.entries(COMPANY).map(([k, c]) => `<button class="tile ${p.company === k ? 'sel' : ''}" data-company="${k}">
-      <div class="t-ic">${svg(c.icon, 38)}</div><div><b>${c.name}</b><span>${c.sub}</span></div></button>`).join('')}</div></div>
-      <div class="ob-spacer"></div><button class="ghost" data-ob="city">Zmień miasto</button>`;
+    const R = radius();
+    el.innerHTML = `${obTop(1)}<div class="ob-step"><h2>Jak daleko szukać?</h2><p class="sub">${esc(store.city)} · pokażę tylko knajpy w tym promieniu.</p>
+      <div class="dist"><div class="dist-val" id="distVal">${kmTxt(R)}</div><div class="dist-walk" id="distWalk">${travelTxt(R)}</div>
+      <input type="range" id="distIn" min="${CONFIG.search_radius.min}" max="${CONFIG.search_radius.max}" step="${CONFIG.search_radius.step}" value="${R}" aria-label="Promień wyszukiwania">
+      <div class="scale"><span>${kmTxt(CONFIG.search_radius.min)}</span><span>${kmTxt(CONFIG.search_radius.max)}</span></div></div>
+      <div class="loc" id="locBox">${locHTML()}</div></div>
+      <div class="ob-spacer"></div><button class="ghost" data-ob="city">Zmień miasto</button><button class="primary" data-ob="next">Dalej</button>`;
+    $('#distIn').addEventListener('input', e => {
+      store.prefs.radius = +e.target.value; $('#distVal').textContent = kmTxt(store.prefs.radius); $('#distWalk').textContent = travelTxt(store.prefs.radius);
+    });
+    $('#distIn').addEventListener('change', save);
+    if (locState === 'idle') askLocation();
   } else if (obStep === 2) {
-    el.innerHTML = `${obTop(2)}<div class="ob-step"><h2>Możesz poczekać w kolejce?</h2><p class="sub">Popularne miejsca bywają oblężone.</p>
+    el.innerHTML = `${obTop(2)}<div class="ob-step"><h2>Z kim idziesz?</h2><p class="sub">${esc(store.city)} · dobierzemy klimat lokalu.</p>
+      <div class="tiles">${Object.entries(COMPANY).map(([k, c]) => `<button class="tile ${p.company === k ? 'sel' : ''}" data-company="${k}">
+      <div class="t-ic">${svg(c.icon, 38)}</div><div><b>${c.name}</b><span>${c.sub}</span></div></button>`).join('')}</div></div>`;
+  } else if (obStep === 3) {
+    el.innerHTML = `${obTop(3)}<div class="ob-step"><h2>Możesz poczekać w kolejce?</h2><p class="sub">Popularne miejsca bywają oblężone.</p>
       <div class="tiles"><button class="tile ${p.wait === true ? 'sel' : ''}" data-wait="1"><div class="t-ic">${svg('wait', 38)}</div><div><b>Tak, mogę poczekać</b><span>Dobre jedzenie jest warte kolejki</span></div></button>
       <button class="tile ${p.wait === false ? 'sel' : ''}" data-wait="0"><div class="t-ic">${svg('quick', 38)}</div><div><b>Nie, jestem głodny</b><span>Pomiń miejsca, gdzie zwykle są kolejki</span></div></button></div></div>`;
   } else {
     const any = !p.cravings.length;
-    el.innerHTML = `${obTop(3)}<div class="ob-step"><h2>Na co masz ochotę?</h2><p class="sub">Wybierz jedno lub kilka.</p>
+    el.innerHTML = `${obTop(4)}<div class="ob-step"><h2>Na co masz ochotę?</h2><p class="sub">Wybierz jedno lub kilka.</p>
       <div class="foodgrid">${FOODS.map(f => `<button class="food ${p.cravings.includes(f.id) ? 'sel' : ''}" style="--fc:${f.color}" data-food="${f.id}">${svg(f.id, 40)}<span>${f.name}</span></button>`).join('')}
       <button class="food any ${any ? 'sel' : ''}" data-food="any" style="--fc:#2fb36a">${svg('other', 26)}<span>Zaskocz mnie — wszystko</span></button></div></div>
       <div class="ob-spacer"></div><button class="primary" data-ob="go">Szukaj knajp</button>`;
@@ -531,8 +553,9 @@ function obNext() {
     if (!v) { $('.field').classList.remove('shake'); void $('.field').offsetWidth; $('.field').classList.add('shake'); return; }
     if (v.toLowerCase() !== (store.city || '').toLowerCase()) store.geo = null;
     store.city = v; save(); obStep = 1;
-  } else if (obStep === 1) { if (!store.prefs.company) return; obStep = 2; }
-  else if (obStep === 2) { if (store.prefs.wait == null) return; obStep = 3; }
+  } else if (obStep === 1) { store.prefs.radius = radius(); save(); obStep = 2; }
+  else if (obStep === 2) { if (!store.prefs.company) return; obStep = 3; }
+  else if (obStep === 3) { if (store.prefs.wait == null) return; obStep = 4; }
   else { save(); search(); return; }
   sfx.tap(); renderOnboard();
 }
@@ -549,10 +572,50 @@ $('#onboard').addEventListener('click', e => {
     save(); sfx.tap(); renderOnboard(); return;
   }
   const a = b.dataset.ob;
+  if (b.dataset.loc) { askLocation(); return; }
   if (a === 'back') { obStep = Math.max(0, obStep - 1); renderOnboard(); }
   else if (a === 'city') { obStep = 0; renderOnboard(); }
   else if (a === 'next' || a === 'go') obNext();
 });
+
+// ---- Distance and the user's location ------------------------------------------------------
+/** The search radius in metres: the slider's value, kept inside its range. */
+function radius() {
+  const c = CONFIG.search_radius, r = +store.prefs.radius || c.value;
+  return Math.min(c.max, Math.max(c.min, r));
+}
+function travelTxt(r) {
+  const walk = Math.round(r / tune.walk_speed);
+  return walk <= tune.walk_max ? `ok. ${walk} min pieszo` : `ok. ${Math.max(1, Math.round(r / tune.ride_speed))} min autem lub komunikacją`;
+}
+let locState = 'idle'; // idle · asking · ok · denied · unavailable (this visit)
+function askLocation() {
+  if (!navigator.geolocation) { locState = 'unavailable'; refreshLoc(); return; }
+  locState = 'asking'; refreshLoc();
+  navigator.geolocation.getCurrentPosition(pos => {
+    store.here = { lat: pos.coords.latitude, lon: pos.coords.longitude, acc: Math.round(pos.coords.accuracy || 0), t: Date.now() };
+    locState = 'ok'; save(); refreshLoc();
+  }, err => { locState = err && err.code === 1 ? 'denied' : 'unavailable'; refreshLoc(); },
+  { enableHighAccuracy: true, timeout: tune.loc_timeout * 1000, maximumAge: 120000 });
+}
+function refreshLoc() { const el = $('#locBox'); if (el) { el.innerHTML = locHTML(); el.classList.toggle('ok', locState === 'ok'); } }
+function locHTML() {
+  if (locState === 'ok') return `${svg('pin', 30, 'style="color:#2fb36a"')}<div>Mam Twoją lokalizację${store.here.acc ? ` (±${kmTxt(store.here.acc)})` : ''}. Szukam wokół Ciebie.</div><button data-loc>Odśwież</button>`;
+  if (state && locState === 'asking') return `${svg('pin', 30)}<div>Pytam o Twoją lokalizację… Zezwól w okienku przeglądarki.</div>`;
+  if (locState === 'denied') return `${svg('pin', 30)}<div>Brak zgody na lokalizację — liczę odległość od centrum miasta. Zgodę włączysz w ustawieniach przeglądarki.</div><button data-loc>Spróbuj</button>`;
+  if (locState === 'unavailable') return `${svg('pin', 30)}<div>Nie udało się ustalić lokalizacji — liczę odległość od centrum miasta.</div><button data-loc>Spróbuj</button>`;
+  return `${svg('pin', 30)}<div>Użyję Twojej lokalizacji, żeby liczyć odległość od Ciebie.</div><button data-loc>Zezwól</button>`;
+}
+/** Where distances are measured from: you, when your location is fresh and near the city; else the city centre. */
+function centerFor(geo) {
+  const h = locState === 'ok' ? store.here : null;
+  if (h && dist(h, geo) <= tune.far_km * 1000) return { lat: h.lat, lon: h.lon, me: true };
+  return { lat: geo.lat, lon: geo.lon, me: false, far: !!h };
+}
+function distLbl(p) { return `${kmTxt(p.d)} ${p.me ? 'od Ciebie' : 'od centrum'}`; }
+function rescope(places, center, geo, R) {
+  return places.map(p => ({ ...p, d: Math.round(dist(center, p)), dc: Math.round(dist(geo, p)), me: center.me })).filter(p => p.d <= R);
+}
 
 // ---- Search: OpenStreetMap (Nominatim + Overpass), sample places when offline ---------------
 function fetchT(url, opt = {}) {
@@ -578,8 +641,8 @@ async function geocode(city) {
   throw new Error(reached ? 'nocity' : 'geocode');
 }
 /** Places from Overpass: mirrors start tune.mirror_stagger s apart; the first good answer wins and stops the rest. */
-function overpass(geo) {
-  const R = Math.round(tune.search_radius), A = '^(restaurant|fast_food|cafe|bar|pub|ice_cream|biergarten)$';
+function overpass(geo, R) {
+  R = Math.round(R); const A = '^(restaurant|fast_food|cafe|bar|pub|ice_cream|biergarten)$';
   const q = `[out:json][timeout:${Math.round(tune.net_timeout)}];nwr["amenity"~"${A}"]["name"](around:${R},${geo.lat.toFixed(5)},${geo.lon.toFixed(5)});out center ${Math.round(tune.max_places)};`;
   return new Promise((res, rej) => {
     let next = 0, left = OVERPASS.length, done = false;
@@ -603,14 +666,14 @@ function overpass(geo) {
 }
 const cacheKey = () => 'conazab.cache.' + store.city.toLowerCase();
 function cacheGet() { try { return JSON.parse(localStorage.getItem(cacheKey()) || 'null'); } catch (e) { return null; } }
-function cachePut(geo, places) { try { localStorage.setItem(cacheKey(), JSON.stringify({ t: Date.now(), geo, places })); } catch (e) { /* full: skip the cache */ } }
+function cachePut(geo, center, r, places) { try { localStorage.setItem(cacheKey(), JSON.stringify({ t: Date.now(), geo, center, r, places })); } catch (e) { /* full: skip the cache */ } }
 function dist(a, b) { // metres
   const R = 6371000, toR = Math.PI / 180, dLat = (b.lat - a.lat) * toR, dLon = (b.lon - a.lon) * toR;
   const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * toR) * Math.cos(b.lat * toR) * Math.sin(dLon / 2) ** 2;
   return 2 * R * Math.asin(Math.sqrt(h));
 }
 /** Turn one OSM element into a place card's data. */
-function fromOSM(el, geo) {
+function fromOSM(el, center, geo = center) {
   const t = el.tags || {}, lat = el.lat ?? el.center?.lat, lon = el.lon ?? el.center?.lon;
   if (!t.name || lat == null) return null;
   const cuis = (t.cuisine || '').toLowerCase().split(/[;,]\s*/).filter(Boolean);
@@ -626,7 +689,7 @@ function fromOSM(el, geo) {
     tags: { outdoor: t.outdoor_seating === 'yes', kids: t.highchair === 'yes' || t.changing_table === 'yes' || t.kids_area === 'yes' || t['kids_area'] === 'indoor',
       wine: /wine|wino|vino|enoteka/i.test(t.name + ' ' + (t.cuisine || '') + ' ' + (t.drink || '') + ' ' + (t['drink:wine'] || '')),
       takeaway: /yes|only/.test(t.takeaway || ''), brand: !!(t.brand || t['brand:wikidata']), famous: !!(t.wikidata || t.wikipedia), wheel: t.wheelchair === 'yes' },
-    d: Math.round(dist(geo, { lat, lon })),
+    d: Math.round(dist(center, { lat, lon })), dc: Math.round(dist(geo, { lat, lon })), me: !!center.me,
   };
 }
 const SAMPLE_NAMES = {
@@ -636,19 +699,19 @@ const SAMPLE_NAMES = {
   vege: ['Zielona Miska', 'Wege Bistro Rzodkiewka', 'Vegan Gang'], coffee: ['Kawiarnia Ziarenko', 'Cukiernia Pączek', 'Café Rynek'],
   icecream: ['Lodziarnia Mroźna', 'Gelato Bianco', 'Lody Tradycyjne'], steak: ['Stek i Ogień', 'Grill Bar Rożen', 'Steakhouse Ranczo'],
 };
-function samplePlaces(geo) {
+function samplePlaces(center, geo, R) {
   seed = Math.floor(hash01(store.city.toLowerCase()) * 1e9) || 1;
   const out = [], amen = { coffee: 'cafe', icecream: 'ice_cream', kebab: 'fast_food', burger: 'fast_food' };
   for (const [cat, names] of Object.entries(SAMPLE_NAMES)) names.forEach((n, i) => {
-    const a = rng() * Math.PI * 2, r = 150 + rng() * tune.search_radius * 0.8;
-    const lat = geo.lat + (r * Math.cos(a)) / 111320, lon = geo.lon + (r * Math.sin(a)) / (111320 * Math.cos(geo.lat * Math.PI / 180));
+    const a = rng() * Math.PI * 2, r = 60 + rng() * (R * 0.95 - 60);
+    const lat = center.lat + (r * Math.cos(a)) / 111320, lon = center.lon + (r * Math.sin(a)) / (111320 * Math.cos(center.lat * Math.PI / 180));
     const amenity = /bar mleczny/i.test(n) ? 'restaurant' : amen[cat] || (i === 2 && cat === 'steak' ? 'restaurant' : 'restaurant');
-    out.push(fromOSM({ type: 'sample', id: `${cat}${i}`, lat, lon, tags: { name: n, amenity, cuisine: FOOD[cat].cuisine[0], outdoor_seating: rng() < .5 ? 'yes' : 'no', highchair: rng() < .4 ? 'yes' : 'no' } }, geo));
+    out.push(fromOSM({ type: 'sample', id: `${cat}${i}`, lat, lon, tags: { name: n, amenity, cuisine: FOOD[cat].cuisine[0], outdoor_seating: rng() < .5 ? 'yes' : 'no', highchair: rng() < .4 ? 'yes' : 'no' } }, center, geo));
   });
   ['Winiarnia Pod Dzwonem', 'Bar Na Stojaka', 'Pub Stara Piwnica', 'Enoteka Vino Rosso'].forEach((n, i) => {
-    const a = rng() * Math.PI * 2, r = 100 + rng() * 1500;
-    out.push(fromOSM({ type: 'sample', id: `bar${i}`, lat: geo.lat + r * Math.cos(a) / 111320, lon: geo.lon + r * Math.sin(a) / 70000,
-      tags: { name: n, amenity: i === 2 ? 'pub' : 'bar', cuisine: i % 3 === 0 ? 'wine' : '' } }, geo));
+    const a = rng() * Math.PI * 2, r = 60 + rng() * (R * 0.95 - 60);
+    out.push(fromOSM({ type: 'sample', id: `bar${i}`, lat: center.lat + r * Math.cos(a) / 111320, lon: center.lon + r * Math.sin(a) / (111320 * Math.cos(center.lat * Math.PI / 180)),
+      tags: { name: n, amenity: i === 2 ? 'pub' : 'bar', cuisine: i % 3 === 0 ? 'wine' : '' } }, center, geo));
   });
   return out;
 }
@@ -657,37 +720,40 @@ async function search(force = false) {
   scene = 'loading'; show('#loading');
   const say = (a, b) => { $('#loading').innerHTML = `<div class="spin">${svg('fork', 84)}</div><p>${a}</p><small>${b}</small>`; };
   sample = false; netNote = '';
-  const cache = cacheGet();
-  if (!force && cache && Date.now() - cache.t < tune.cache_days * 86400000 && cache.places?.length >= 5) {
-    store.geo = cache.geo; raw = cache.places;
-  } else {
-    let geo = store.geo, step = 'geocode';
-    try {
-      if (!geo) { say(`Szukam miasta: ${esc(store.city)}…`, 'OpenStreetMap'); geo = await geocode(store.city); store.geo = geo; save(); }
+  const R = radius(), cache = cacheGet();
+  let geo = store.geo || cache?.geo || null, center = null, step = 'geocode';
+  try {
+    if (!geo) { say(`Szukam miasta: ${esc(store.city)}…`, 'OpenStreetMap'); geo = await geocode(store.city); }
+    store.geo = geo; center = centerFor(geo);
+    const fits = cache?.center && cache.places?.length && Date.now() - cache.t < tune.cache_days * 86400000
+      && dist(cache.center, center) <= tune.cache_move_m && R <= cache.r;
+    if (!force && fits) raw = rescope(cache.places, center, geo, R);
+    else {
       step = 'overpass';
-      say(`Szukam knajp: ${esc(store.city)}…`, 'Pobieram lokale z OpenStreetMap — to może potrwać do pół minuty');
-      const els = await overpass(geo);
-      raw = els.map(e => fromOSM(e, geo)).filter(Boolean);
-      if (raw.length < 5) throw new Error('few');
-      cachePut(geo, raw);
+      say(`Szukam knajp w promieniu ${kmTxt(R)}…`, `${center.me ? 'Wokół Ciebie' : `Od centrum: ${esc(store.city)}`} · OpenStreetMap — to może potrwać do pół minuty`);
+      const els = await overpass(center, R);
+      raw = els.map(e => fromOSM(e, center, geo)).filter(Boolean);
+      cachePut(geo, center, R, raw);
       // real places arrived: sample matches nobody rated go away
       store.matches = store.matches.filter(m => !m.id.startsWith('sample/') || (store.reviews[m.id] || []).length);
       Object.keys(markers).forEach(id => { if (!store.matches.some(m => m.id === id)) { markers[id].remove(); delete markers[id]; } });
-      save();
-    } catch (e) {
-      if (e.message === 'nocity') { toast(`Nie znam miasta „${store.city}” — sprawdź pisownię`); obStep = 0; renderOnboard(); return; }
-      const why = e.message === 'few' ? `W promieniu ${kmTxt(tune.search_radius)} OpenStreetMap ma za mało lokali.`
-        : step === 'geocode' ? 'Nie udało się połączyć z wyszukiwarką miast.' : 'Serwery OpenStreetMap nie odpowiedziały (bywają przeciążone).';
-      if (cache?.places?.length >= 5) { store.geo = cache.geo; raw = cache.places; netNote = `${why} Pokazuję lokale zapisane ${ago(cache.t)}.`; }
-      else {
-        sample = true; netNote = `${why} Pokazuję przykładowe, fikcyjne lokale.`;
-        const known = CITIES[store.city.toLowerCase()];
-        geo = geo || (known ? { lat: known[0], lon: known[1], name: store.city } : { lat: CITIES['kraków'][0], lon: CITIES['kraków'][1], name: store.city });
-        raw = samplePlaces(geo);
-      }
-      events.push({ type: 'net', step, why: e.message });
     }
+    if (raw.length < 5) throw new Error('few');
+  } catch (e) {
+    if (e.message === 'nocity') { toast(`Nie znam miasta „${store.city}” — sprawdź pisownię`); obStep = 0; renderOnboard(); return; }
+    if (!geo) { const k = CITIES[store.city.toLowerCase()] || CITIES['kraków']; geo = { lat: k[0], lon: k[1], name: store.city }; }
+    center = center || centerFor(geo);
+    const why = e.message === 'few' ? `W promieniu ${kmTxt(R)} jest za mało lokali — zwiększ zasięg.`
+      : step === 'geocode' ? 'Nie udało się połączyć z wyszukiwarką miast.' : 'Serwery OpenStreetMap nie odpowiedziały (bywają przeciążone).';
+    const old = e.message !== 'few' && cache?.places?.length && cache.center && dist(cache.center, center) < R + (cache.r || 0) ? rescope(cache.places, center, geo, R) : [];
+    if (e.message === 'few') netNote = why;
+    else if (old.length >= 5) { raw = old; netNote = `${why} Pokazuję lokale zapisane ${ago(cache.t)}.`; }
+    else { sample = true; netNote = `${why} Pokazuję przykładowe, fikcyjne lokale.`; raw = samplePlaces(center, geo, R); }
+    events.push({ type: 'net', step, why: e.message });
   }
+  if (center.far && !netNote) netNote = `Jesteś daleko od miasta ${store.city} — liczę odległość od jego centrum.`;
+  store.center = { lat: center.lat, lon: center.lon, me: center.me, r: R };
+  save();
   state.sample = sample;
   rejected = new Set();
   buildDeck();
@@ -700,7 +766,7 @@ function waitOf(p) {
   const base = { fast_food: 7, cafe: 5, ice_cream: 9, restaurant: 9, bar: 3, pub: 4, biergarten: 4 }[p.amenity] ?? 6;
   let w = base + hash01(p.id + 'q') * 16;
   if (p.tags.brand || p.tags.famous) w += tune.queue_popular_bonus;
-  if (p.d < tune.queue_center_radius) w += tune.queue_popular_bonus * 0.6;
+  if ((p.dc ?? p.d) < tune.queue_center_radius) w += tune.queue_popular_bonus * 0.6;
   if (p.cats.includes('sushi') || p.cats.includes('icecream')) w += 4;
   return Math.round(w);
 }
@@ -733,7 +799,7 @@ function buildDeck() {
   seed = (Number(params.get('seed')) || CONFIG.seed) + store.stats.swipes;
   const matched = new Set(store.matches.map(m => m.id));
   deck = raw.map(p => ({ p, s: scorePlace(p, store.prefs) }))
-    .filter(x => x.s !== null && !matched.has(x.p.id) && !rejected.has(x.p.id))
+    .filter(x => x.s !== null && x.p.d <= radius() && !matched.has(x.p.id) && !rejected.has(x.p.id))
     .map(x => ({ ...x, s: x.s + rng() * tune.shuffle }))
     .sort((a, b) => b.s - a.s).slice(0, Math.round(tune.deck_size)).map(x => x.p);
 }
@@ -776,6 +842,7 @@ function starsHTML(v, size = 18) {
 }
 function kmTxt(d) { return d < 1000 ? `${Math.round(d / 10) * 10} m` : `${(d / 1000).toFixed(1).replace('.', ',')} km`; }
 function catOf(p) { return FOOD[(store.prefs.cravings.find(c => p.cats.includes(c))) || p.cats[0] || 'other']; }
+function gdir(p) { return `https://www.google.com/maps/dir/?api=1&destination=${p.lat}%2C${p.lon}&travelmode=${p.d <= tune.walk_max * tune.walk_speed ? 'walking' : 'transit'}`; }
 function gmaps(p) { return `https://www.google.com/maps/search/?api=1&query=${p.lat}%2C${p.lon}`; }
 function illu(p, size = 120) {
   const f = catOf(p);
@@ -795,7 +862,7 @@ function cardHTML(p, back = false) {
       ${photos.length ? `<div class="ph-count">${svg('camera', 16)} ${photos.length}</div>` : ''}
       <div class="stamp nope">NOPE</div><div class="stamp yum">MNIAM</div></div>
     <div class="info"><h3>${esc(p.name)}</h3>
-      <div class="meta"><span>${esc(p.kind)}</span><span>· ${kmTxt(p.d)} od centrum</span><span class="q ${qc}">${svg(qc === 'high' ? 'wait' : 'quick', 14)} kolejka ~${w} min</span></div>
+      <div class="meta"><span>${esc(p.kind)}</span><span>· ${distLbl(p)}</span><span class="q ${qc}">${svg(qc === 'high' ? 'wait' : 'quick', 14)} kolejka ~${w} min</span></div>
       ${p.street || p.hours ? `<div class="hours">${esc([p.street, p.hours].filter(Boolean).join(' · '))}</div>` : ''}
       <div class="rate"><div class="src">Google<small>szacunkowo</small></div>${starsHTML(g.v)}<span class="num">${g.v.toFixed(1).replace('.', ',')}</span><span class="cnt">${g.n} ${plural(g.n, 'opinia', 'opinie', 'opinii')}</span></div>
       <div class="rate"><div class="src">Co na ząb?<small>użytkownicy</small></div>${revs.length ? `${starsHTML(app)}<span class="num">${app.toFixed(1).replace('.', ',')}</span><span class="cnt">${revs.length} ${plural(revs.length, 'opinia', 'opinie', 'opinii')}</span>` : '<span class="cnt">Brak ocen — bądź pierwszy!</span>'}</div>
@@ -815,6 +882,7 @@ function renderDeck() {
 function endHTML() {
   const p = store.prefs;
   return `<div class="end">${svg('cards', 56)}<h3>${raw.length ? 'To już wszystkie karty' : 'Nic nie znaleźliśmy'}</h3><p>Poluzuj filtry, a znajdziemy więcej miejsc.</p>
+    ${radius() < CONFIG.search_radius.max ? `<button class="b" data-end="wider">Zwiększ zasięg do ${kmTxt(Math.min(CONFIG.search_radius.max, radius() * 2))}</button>` : ''}
     ${p.wait === false ? '<button class="b" data-end="wait">Pokaż też lokale z kolejką</button>' : ''}
     ${p.cravings.length ? '<button class="b" data-end="all">Wszystkie kuchnie</button>' : ''}
     ${rejected.size ? '<button class="b alt" data-end="again">Pokaż odrzucone jeszcze raz</button>' : ''}
@@ -827,6 +895,7 @@ $('#deck').addEventListener('click', e => {
   if (a === 'all') store.prefs.cravings = [];
   if (a === 'again') rejected = new Set();
   if (a === 'prefs') { obStep = 1; renderOnboard(); return; }
+  if (a === 'wider') { store.prefs.radius = Math.min(CONFIG.search_radius.max, radius() * 2); save(); search(); return; }
   save(); buildDeck(); renderDeck(); renderTop();
 });
 function setPhoto(card, i) {
@@ -922,8 +991,8 @@ function showMatch(p) {
   overlayKind = 'match';
   const o = $('#overlay');
   o.innerHTML = `<div class="match"><h2>Smacznego!</h2><p>Masz match — ${esc(p.name)} jest już na Twojej mapie.</p>
-    <div class="mcard"><div class="stab">${svg('fork', 68)}</div>${illu(p, 90)}<b>${esc(p.name)}</b><small style="color:#6b7a72">${esc(p.kind)} · ${kmTxt(p.d)}</small></div>
-    <div class="mbtns"><a class="p" href="${gmaps(p)}" target="_blank" rel="noopener">${svg('out', 20)} Prowadź w Google Maps</a>
+    <div class="mcard"><div class="stab">${svg('fork', 68)}</div>${illu(p, 90)}<b>${esc(p.name)}</b><small style="color:#6b7a72">${esc(p.kind)} · ${distLbl(p)}</small></div>
+    <div class="mbtns"><a class="p" href="${gdir(p)}" target="_blank" rel="noopener">${svg('out', 20)} Prowadź w Google Maps</a>
     <button class="s" data-go="map">${svg('map', 20)} Pokaż na mapie</button><button class="t" data-go="swipe">Swipe'uj dalej</button></div></div>`;
   o.classList.remove('hidden');
   o.onclick = e => {
@@ -938,7 +1007,7 @@ function closeOverlay() { overlayKind = null; $('#overlay').classList.add('hidde
 let map = null; const markers = {};
 function pinIcon() { return window.L && L.divIcon({ className: '', html: `<div class="pin">${svg('pin', 40)}</div>`, iconSize: [40, 40], iconAnchor: [20, 38], popupAnchor: [0, -34] }); }
 function popupHTML(m) {
-  return `<div class="pop"><b>${esc(m.name)}</b>${esc(m.kind)} · ${kmTxt(m.d)} od centrum<div class="row">
+  return `<div class="pop"><b>${esc(m.name)}</b>${esc(m.kind)} · ${distLbl(m)}<div class="row">
     <a class="pbtn" href="${gmaps(m)}" target="_blank" rel="noopener">${svg('out', 16)} Google Maps</a>
     <a class="pbtn alt" href="#" data-eat="${esc(m.id)}">Zjadłem!</a></div></div>`;
 }
@@ -961,6 +1030,15 @@ function focusMarker(id) {
   const mk = markers[id]; if (!mk) return;
   map.setView(mk.getLatLng(), 16); mk.openPopup();
 }
+let areaLayer = null;
+function drawArea() {
+  if (areaLayer) areaLayer.remove();
+  const c = store.center; if (!c) return null;
+  areaLayer = L.layerGroup([L.circle([c.lat, c.lon], { radius: c.r, color: '#2fb36a', weight: 2, fillColor: '#2fb36a', fillOpacity: .07 })]);
+  if (c.me) areaLayer.addLayer(L.marker([c.lat, c.lon], { icon: L.divIcon({ className: '', html: `<div class="me">${svg('user', 20)}</div>`, iconSize: [36, 36], iconAnchor: [18, 18] }), title: 'Ty' }));
+  areaLayer.addTo(map);
+  return L.latLng(c.lat, c.lon).toBounds(c.r * 2);
+}
 function renderMap() {
   if (!window.L) { $('#mapEmpty').classList.remove('hidden'); $('#mapEmpty').textContent = 'Mapa nie mogła się załadować.'; return; }
   ensureMap();
@@ -968,9 +1046,12 @@ function renderMap() {
   const here = store.matches.filter(m => !m.city || m.city === store.city);
   const e = $('#mapEmpty');
   e.classList.toggle('hidden', here.length > 0);
-  e.innerHTML = `Brak pinezek w tym mieście. Przesuń kartę w prawo (zielony widelec), a lokal pojawi się tutaj.`;
-  if (here.length > 1) map.fitBounds(L.latLngBounds(here.map(m => [m.lat, m.lon])).pad(0.2));
-  else if (here.length === 1) map.setView([here[0].lat, here[0].lon], 15);
+  e.innerHTML = `Zielone koło to obszar wyszukiwania. Przesuń kartę w prawo (zielony widelec), a lokal pojawi się tu jako pinezka.`;
+  const area = drawArea();
+  const pts = here.map(m => L.latLng(m.lat, m.lon));
+  if (area) { const b = L.latLngBounds(pts.length ? pts : [area.getCenter()]); b.extend(area); map.fitBounds(b.pad(0.05)); }
+  else if (pts.length > 1) map.fitBounds(L.latLngBounds(pts).pad(0.2));
+  else if (pts.length === 1) map.setView(pts[0], 15);
 }
 
 // ---- Matches list -------------------------------------------------------------------------
@@ -986,7 +1067,7 @@ function renderMatches() {
   }
   el.innerHTML = `<div class="h2">Moje matche</div>` + store.matches.map(m => {
     const revs = store.reviews[m.id] || [], last = revs[revs.length - 1];
-    return `<div class="m-item"><div class="m-head" data-view="${esc(m.id)}">${thumb(m)}<div><b>${esc(m.name)}</b><small>${esc(m.kind)} · ${esc(m.city || '')} · ${kmTxt(m.d)}</small>
+    return `<div class="m-item"><div class="m-head" data-view="${esc(m.id)}">${thumb(m)}<div><b>${esc(m.name)}</b><small>${esc(m.kind)} · ${esc(m.city || '')} · ${distLbl(m)}</small>
       ${last ? `<div class="m-done">${starsHTML(last.stars, 14)} Zjedzone ${ago(last.date)}</div>` : ''}</div></div>
       <div class="m-btns"><button class="sb eat" data-eat="${esc(m.id)}">${svg('fork', 18)} ${last ? 'Oceń ponownie' : 'Zjadłem!'}</button>
       <button class="sb" data-map="${esc(m.id)}">${svg('map', 18)} Mapa</button>
@@ -1113,7 +1194,7 @@ const TABS = [['swipe', 'cards', 'Swipe'], ['map', 'map', 'Mapa'], ['matches', '
 let tabNow = 'swipe';
 function renderTop() {
   const p = store.prefs, cr = p.cravings.length ? p.cravings.map(c => FOOD[c].name).join(', ') : 'wszystko';
-  $('#prefsBtn').innerHTML = `${svg(COMPANY[p.company]?.icon || 'solo', 18)}<span>${esc(store.city)} · ${COMPANY[p.company]?.name || ''} · ${p.wait ? 'z kolejką' : 'bez kolejki'} · ${esc(cr)}</span>`;
+  $('#prefsBtn').innerHTML = `${svg(COMPANY[p.company]?.icon || 'solo', 18)}<span>${esc(store.city)} · ${kmTxt(radius())} · ${COMPANY[p.company]?.name || ''} · ${p.wait ? 'z kolejką' : 'bez kolejki'} · ${esc(cr)}</span>`;
 }
 function renderNav() {
   const todo = store.matches.filter(m => !(store.reviews[m.id] || []).length).length;
@@ -1159,7 +1240,7 @@ function step() {
   state.t += STEP;
   if (pressed('Escape') && overlayKind) closeOverlay();
   else if (scene === 'title') {
-    if (pressed('Enter')) { if (obStep === 3) { save(); search(); } else if (obStep === 0) obNext(); }
+    if (pressed('Enter')) { if (obStep === 4) { save(); search(); } else if (obStep <= 1) obNext(); }
   } else if (scene === 'play') {
     if (overlayKind === 'match' && (pressed('Enter') || pressed('Space') || pressed('ArrowRight') || pressed('ArrowLeft'))) closeOverlay();
     else if (!overlayKind) {

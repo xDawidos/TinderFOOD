@@ -31,6 +31,8 @@ po zjedzeniu aplikacja pyta o ocenę i o dodanie zdjęć posiłków. Zdjęcia po
 8. Zakres: pełna ścieżka. Do tego użytkownik na początku wybiera swoje miasto i ma zakładkę profil. Rownież w tej zakładce widać poziomy "znajomości" albo inaczej nazwane np. lokalny krytyk, znawca smaków, smakosz itd. Logowanie itd. zostawmy na później
 
 After play: wyświetla się mapa z kanjpami ale knajpy są fikcyjne. Wszystko działa, podoba mi się element muzyczny i grafika. Rób dalej
+After play: problem jest taki, że serwery openmap chyba w ogóle nie odpowidają. Długofalowo planujemy przenieść się na googlemaps API
+After play: dodaj teraz odległości od lokalizacji. po zanzaczeniu miasta jest prośba o info w formie suwaka do jakiej odlegości szukać. Apka pobiera od użytkownika lokalizacje i szuka tylko w podanym obszarze
 
 **Pitch:** Tinder dla jedzenia: wpisujesz miasto, mówisz z kim idziesz i na co masz ochotę, i swipe'ujesz prawdziwe knajpy, aż trafisz na match.
 
@@ -50,7 +52,7 @@ After play: wyświetla się mapa z kanjpami ale knajpy są fikcyjne. Wszystko dz
 - View: 2D · Camera: pojedynczy pionowy ekran aplikacji z dolnym paskiem zakładek (Swipe, Mapa, Matche, Profil) *(guessed)*
 
 ## First minute
-Ekran powitalny z doodlami: „Co na ząb?”, pole „Twoje miasto”, Dalej. Trzy szybkie kroki: z kim idziesz (Sam / Randka / Rodzina, duże kafle z ikonami), czy możesz poczekać w kolejce (Tak / Nie), na co masz ochotę (siatka ikon, wybór kilku). „Szukam knajp w <mieście>…”, potem pierwsza karta. Pierwszy swipe w lewo odlatuje z czerwonym stemplem NOPE; pierwszy w prawo daje „Smacznego!” i pinezkę na mapie z „Prowadź w Google Maps”. Hook płaci przy pierwszym matchu.
+Ekran powitalny z doodlami: „Co na ząb?”, pole „Twoje miasto”, Dalej. Suwak „Jak daleko szukać?” i zgoda na lokalizację. Trzy szybkie kroki: z kim idziesz (Sam / Randka / Rodzina, duże kafle z ikonami), czy możesz poczekać w kolejce (Tak / Nie), na co masz ochotę (siatka ikon, wybór kilku). „Szukam knajp w <mieście>…”, potem pierwsza karta. Pierwszy swipe w lewo odlatuje z czerwonym stemplem NOPE; pierwszy w prawo daje „Smacznego!” i pinezkę na mapie z „Prowadź w Google Maps”. Hook płaci przy pierwszym matchu.
 
 ## Challenge
 Aplikacja, nie gra: brak trudności. Napięcie daje skończona talia: gdy karty się skończą, aplikacja proponuje poluzować filtry („Dorzuć kolejkę?”, „Dodaj więcej kuchni”). Gdy Overpass nie odpowie lub miasto ma mało lokali, wkraczają przykładowe lokale z komunikatem. *(guessed)*
@@ -73,10 +75,12 @@ Aplikacja, nie gra: brak trudności. Napięcie daje skończona talia: gdy karty 
 - [x] Mapa (Leaflet i OSM) z pinezkami matchów oraz przyciskiem „Otwórz w Google Maps”
 - [x] Moje matche z „Zjadłem!”: gwiazdki, opinia, zdjęcia posiłku (zapisywane w przeglądarce, zmniejszane), dokładane jako kolejne fotki karty
 - [x] Odporne wyszukiwanie: wbudowane współrzędne dużych miast, Nominatim i Photon, kilka serwerów Overpass naraz, zapis lokali miasta na 7 dni, baner z powodem i „Spróbuj ponownie”
+- [x] Zasięg i lokalizacja: po mieście suwak „Jak daleko szukać?” (300 m – 10 km, czas pieszo/autem), prośba o lokalizację; szukanie tylko w tym promieniu wokół Ciebie (albo od centrum, gdy brak zgody lub jesteś daleko), „X km od Ciebie” na kartach, obszar i Twoja pozycja na mapie, nawigacja Google Maps, „Zwiększ zasięg” na końcu talii
 - [x] Profil: miasto (zmiana), statystyki, poziomy (Głodomór, Odkrywca smaków, Smakosz, Znawca smaków, Lokalny krytyk) z paskiem postępu *(names guessed)*
 
 ## Your systems
 - wyszukiwanie lokali w mieście · in the slice
+- odległość od lokalizacji i zasięg suwakiem · in the slice
 - filtr towarzystwa (sam/randka/rodzina) · in the slice
 - filtr kolejki · in the slice
 - swipe · in the slice
@@ -97,7 +101,7 @@ Aplikacja, nie gra: brak trudności. Napięcie daje skończona talia: gdy karty 
 ## Out of scope
 - logowanie i konta: grow it
 - wspólna baza opinii i zdjęć na serwerze: needs a server (na razie przykładowe opinie innych i Twoje w przeglądarce)
-- prawdziwe oceny Google (wymagają klucza Places API): add it as a feature
+- prawdziwe oceny Google (wymagają klucza Places API): add it as a feature (plan: przejście na Google Maps API, gdy będzie klucz)
 - natywna aplikacja na telefon: grow it (na razie strona mobilna w przeglądarce)
 
 ## Build order

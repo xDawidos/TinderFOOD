@@ -8,7 +8,13 @@ window.CONFIG = {
   volume: { value: 0.4, min: 0, max: 1, step: 0.05 },
 
   // --- Search (OpenStreetMap) ---
-  search_radius: { value: 3500, min: 500, max: 10000, step: 250 },   // metres around the city centre
+  search_radius: { value: 2000, min: 300, max: 10000, step: 100 },   // metres: the distance slider's start, ends and step
+  walk_speed: { value: 80, min: 40, max: 120, step: 5 },             // metres a minute on foot, for "ok. N min pieszo"
+  walk_max: { value: 30, min: 5, max: 90, step: 5 },                 // minutes on foot past which the hint switches to car or transit
+  ride_speed: { value: 350, min: 100, max: 1000, step: 25 },         // metres a minute by car or transit, in town
+  loc_timeout: { value: 12, min: 3, max: 60, step: 1 },              // seconds to wait for the phone's location
+  far_km: { value: 30, min: 2, max: 200, step: 1 },                  // farther than this from the city and distances count from its centre
+  cache_move_m: { value: 300, min: 50, max: 3000, step: 50 },        // reuse saved places when you moved less than this
   max_places: { value: 400, min: 50, max: 1000, step: 25 },          // how many OSM objects Overpass may return
   deck_size: { value: 60, min: 10, max: 200, step: 5 },              // cards dealt per search, best scored first
   net_timeout: { value: 25, min: 5, max: 60, step: 1 },              // seconds one server may take before it counts as down
