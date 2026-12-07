@@ -86,6 +86,7 @@
   .prefs span { overflow: hidden; text-overflow: ellipsis; }
   .iconbtn { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; color: #e9f1ec; background: #ffffff14; }
   .tab { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .retry { margin-left: 4px; padding: 3px 10px; border-radius: 8px; background: #ffe7a8; color: #3a2c00; font-weight: 700; font-size: 14px; }
   .banner { margin: 0 14px 8px; padding: 9px 12px; border-radius: 12px; background: #f2b63226; color: #ffe7a8; font-size: 14px; }
 
   /* deck */
@@ -559,25 +560,50 @@ function fetchT(url, opt = {}) {
   const id = setTimeout(() => ctl.abort(), tune.net_timeout * 1000);
   return fetch(url, { ...opt, signal: ctl.signal }).finally(() => clearTimeout(id));
 }
+const OVERPASS = ['https://overpass-api.de/api/interpreter', 'https://overpass.private.coffee/api/interpreter',
+  'https://maps.mail.ru/osm/tools/overpass/api/interpreter', 'https://overpass.kumi.systems/api/interpreter'];
+/** City centre: built-in for big Polish cities, else Nominatim, then Photon. 'nocity' only when a service answered. */
 async function geocode(city) {
-  const r = await fetchT(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&accept-language=pl&q=${encodeURIComponent(city)}`);
-  const j = await r.json();
-  if (!j.length) throw new Error('nocity');
-  return { lat: +j[0].lat, lon: +j[0].lon, name: (j[0].name || city) };
+  const known = CITIES[city.toLowerCase()];
+  if (known) return { lat: known[0], lon: known[1], name: city };
+  let reached = false;
+  try {
+    const r = await fetchT(`https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&accept-language=pl&q=${encodeURIComponent(city)}`);
+    if (r.ok) { reached = true; const j = await r.json(); if (j.length) return { lat: +j[0].lat, lon: +j[0].lon, name: j[0].name || city }; }
+  } catch (e) { /* try Photon */ }
+  try {
+    const r = await fetchT(`https://photon.komoot.io/api/?limit=1&q=${encodeURIComponent(city)}`);
+    if (r.ok) { reached = true; const f = (await r.json()).features?.[0]; if (f) return { lat: f.geometry.coordinates[1], lon: f.geometry.coordinates[0], name: f.properties?.name || city }; }
+  } catch (e) { /* both down */ }
+  throw new Error(reached ? 'nocity' : 'geocode');
 }
-async function overpass(geo) {
+/** Places from Overpass: mirrors start tune.mirror_stagger s apart; the first good answer wins and stops the rest. */
+function overpass(geo) {
   const R = Math.round(tune.search_radius), A = '^(restaurant|fast_food|cafe|bar|pub|ice_cream|biergarten)$';
-  const q = `[out:json][timeout:25];(node["amenity"~"${A}"]["name"](around:${R},${geo.lat},${geo.lon});way["amenity"~"${A}"]["name"](around:${R},${geo.lat},${geo.lon}););out center tags ${Math.round(tune.max_places)};`;
-  for (const host of ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter']) {
-    try {
-      const r = await fetchT(host, { method: 'POST', body: 'data=' + encodeURIComponent(q), headers: { 'Content-Type': 'application/x-www-form-urlencoded' } });
-      if (!r.ok) continue;
-      const j = await r.json();
-      return j.elements;
-    } catch (e) { /* try the next mirror */ }
-  }
-  throw new Error('overpass');
+  const q = `[out:json][timeout:${Math.round(tune.net_timeout)}];nwr["amenity"~"${A}"]["name"](around:${R},${geo.lat.toFixed(5)},${geo.lon.toFixed(5)});out center ${Math.round(tune.max_places)};`;
+  return new Promise((res, rej) => {
+    let next = 0, left = OVERPASS.length, done = false;
+    const ctls = [];
+    const launch = () => { // the next mirror joins: at once when one failed, else after tune.mirror_stagger s
+      if (done || next >= OVERPASS.length) return;
+      const host = OVERPASS[next++], ctl = new AbortController(); ctls.push(ctl);
+      const id = setTimeout(() => ctl.abort(), tune.net_timeout * 1000);
+      fetch(`${host}?data=${encodeURIComponent(q)}`, { signal: ctl.signal })
+        .then(r => { if (!r.ok) throw new Error('http ' + r.status); return r.json(); })
+        .then(j => {
+          if (!Array.isArray(j.elements)) throw new Error('bad');
+          if (!done) { done = true; clearInterval(tick); ctls.forEach(c => c !== ctl && c.abort()); res(j.elements); }
+        })
+        .catch(() => { if (--left === 0 && !done) { clearInterval(tick); rej(new Error('overpass')); } else launch(); })
+        .finally(() => clearTimeout(id));
+    };
+    const tick = setInterval(launch, Math.max(0.5, tune.mirror_stagger) * 1000);
+    launch();
+  });
 }
+const cacheKey = () => 'conazab.cache.' + store.city.toLowerCase();
+function cacheGet() { try { return JSON.parse(localStorage.getItem(cacheKey()) || 'null'); } catch (e) { return null; } }
+function cachePut(geo, places) { try { localStorage.setItem(cacheKey(), JSON.stringify({ t: Date.now(), geo, places })); } catch (e) { /* full: skip the cache */ } }
 function dist(a, b) { // metres
   const R = 6371000, toR = Math.PI / 180, dLat = (b.lat - a.lat) * toR, dLon = (b.lon - a.lon) * toR;
   const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * toR) * Math.cos(b.lat * toR) * Math.sin(dLon / 2) ** 2;
@@ -626,23 +652,41 @@ function samplePlaces(geo) {
   });
   return out;
 }
-async function search() {
+let netNote = ''; // why sample or cached places are showing, for the banner
+async function search(force = false) {
   scene = 'loading'; show('#loading');
-  $('#loading').innerHTML = `<div class="spin">${svg('fork', 84)}</div><p>Szukam knajp: ${esc(store.city)}…</p><small>Przeszukuję OpenStreetMap</small>`;
-  sample = false;
-  let geo = store.geo;
-  try {
-    if (!geo) { geo = await geocode(store.city); store.geo = geo; save(); }
-    const els = await overpass(geo);
-    raw = els.map(e => fromOSM(e, geo)).filter(Boolean);
-    if (raw.length < 5) throw new Error('few');
-  } catch (e) {
-    if (e.message === 'nocity') { toast(`Nie znam miasta „${store.city}” — sprawdź pisownię`); obStep = 0; renderOnboard(); return; }
-    sample = true;
-    const known = CITIES[store.city.toLowerCase()];
-    geo = geo || (known ? { lat: known[0], lon: known[1], name: store.city } : { lat: CITIES['kraków'][0], lon: CITIES['kraków'][1], name: store.city });
-    store.geo = store.geo || (known ? geo : null);
-    raw = samplePlaces(geo);
+  const say = (a, b) => { $('#loading').innerHTML = `<div class="spin">${svg('fork', 84)}</div><p>${a}</p><small>${b}</small>`; };
+  sample = false; netNote = '';
+  const cache = cacheGet();
+  if (!force && cache && Date.now() - cache.t < tune.cache_days * 86400000 && cache.places?.length >= 5) {
+    store.geo = cache.geo; raw = cache.places;
+  } else {
+    let geo = store.geo, step = 'geocode';
+    try {
+      if (!geo) { say(`Szukam miasta: ${esc(store.city)}…`, 'OpenStreetMap'); geo = await geocode(store.city); store.geo = geo; save(); }
+      step = 'overpass';
+      say(`Szukam knajp: ${esc(store.city)}…`, 'Pobieram lokale z OpenStreetMap — to może potrwać do pół minuty');
+      const els = await overpass(geo);
+      raw = els.map(e => fromOSM(e, geo)).filter(Boolean);
+      if (raw.length < 5) throw new Error('few');
+      cachePut(geo, raw);
+      // real places arrived: sample matches nobody rated go away
+      store.matches = store.matches.filter(m => !m.id.startsWith('sample/') || (store.reviews[m.id] || []).length);
+      Object.keys(markers).forEach(id => { if (!store.matches.some(m => m.id === id)) { markers[id].remove(); delete markers[id]; } });
+      save();
+    } catch (e) {
+      if (e.message === 'nocity') { toast(`Nie znam miasta „${store.city}” — sprawdź pisownię`); obStep = 0; renderOnboard(); return; }
+      const why = e.message === 'few' ? `W promieniu ${kmTxt(tune.search_radius)} OpenStreetMap ma za mało lokali.`
+        : step === 'geocode' ? 'Nie udało się połączyć z wyszukiwarką miast.' : 'Serwery OpenStreetMap nie odpowiedziały (bywają przeciążone).';
+      if (cache?.places?.length >= 5) { store.geo = cache.geo; raw = cache.places; netNote = `${why} Pokazuję lokale zapisane ${ago(cache.t)}.`; }
+      else {
+        sample = true; netNote = `${why} Pokazuję przykładowe, fikcyjne lokale.`;
+        const known = CITIES[store.city.toLowerCase()];
+        geo = geo || (known ? { lat: known[0], lon: known[1], name: store.city } : { lat: CITIES['kraków'][0], lon: CITIES['kraków'][1], name: store.city });
+        raw = samplePlaces(geo);
+      }
+      events.push({ type: 'net', step, why: e.message });
+    }
   }
   state.sample = sample;
   rejected = new Set();
@@ -762,8 +806,8 @@ function renderDeck() {
   const el = $('#deck');
   state.deckLeft = deck.length;
   const b = $('#banner');
-  b.classList.toggle('hidden', !sample);
-  b.textContent = 'Brak połączenia z OpenStreetMap — pokazuję przykładowe lokale. Spróbuj ponownie później.';
+  b.classList.toggle('hidden', !netNote);
+  b.innerHTML = `${esc(netNote)} <button class="retry" data-retry>Spróbuj ponownie</button>`;
   if (!deck.length) { el.innerHTML = endHTML(); return; }
   el.innerHTML = (deck[1] ? cardHTML(deck[1], true) : '') + cardHTML(deck[0]);
   bindCard(el.lastElementChild);
@@ -847,6 +891,7 @@ function decide(dir, dy = 0) {
     if (dir === 'right') showMatch(p);
   }, tune.fly_time * 1000);
 }
+$('#banner').addEventListener('click', e => { if (e.target.closest('[data-retry]')) search(true); });
 $('#btnNo').innerHTML = svg('x', 34);
 $('#btnYes').innerHTML = svg('fork', 40);
 $('#btnNo').addEventListener('click', () => decide('left'));

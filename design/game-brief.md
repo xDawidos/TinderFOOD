@@ -30,6 +30,8 @@ po zjedzeniu aplikacja pyta o ocenę i o dodanie zdjęć posiłków. Zdjęcia po
 7. Mapa: tak - ewentulanie przekierowanie na google mapsa z lokalizacją knajpy.
 8. Zakres: pełna ścieżka. Do tego użytkownik na początku wybiera swoje miasto i ma zakładkę profil. Rownież w tej zakładce widać poziomy "znajomości" albo inaczej nazwane np. lokalny krytyk, znawca smaków, smakosz itd. Logowanie itd. zostawmy na później
 
+After play: wyświetla się mapa z kanjpami ale knajpy są fikcyjne. Wszystko działa, podoba mi się element muzyczny i grafika. Rób dalej
+
 **Pitch:** Tinder dla jedzenia: wpisujesz miasto, mówisz z kim idziesz i na co masz ochotę, i swipe'ujesz prawdziwe knajpy, aż trafisz na match.
 
 **Genre:** aplikacja do swipe'owania i odkrywania lokali *(inferred (strong))*
@@ -70,6 +72,7 @@ Aplikacja, nie gra: brak trudności. Napięcie daje skończona talia: gdy karty 
 - [x] Karta: ilustracja, nazwa, typ, odległość, szacowana kolejka, potem ocena Google (symulowana, oznaczona), potem ocena użytkowników Co na ząb?, potem 3 ostatnie opinie
 - [x] Mapa (Leaflet i OSM) z pinezkami matchów oraz przyciskiem „Otwórz w Google Maps”
 - [x] Moje matche z „Zjadłem!”: gwiazdki, opinia, zdjęcia posiłku (zapisywane w przeglądarce, zmniejszane), dokładane jako kolejne fotki karty
+- [x] Odporne wyszukiwanie: wbudowane współrzędne dużych miast, Nominatim i Photon, kilka serwerów Overpass naraz, zapis lokali miasta na 7 dni, baner z powodem i „Spróbuj ponownie”
 - [x] Profil: miasto (zmiana), statystyki, poziomy (Głodomór, Odkrywca smaków, Smakosz, Znawca smaków, Lokalny krytyk) z paskiem postępu *(names guessed)*
 
 ## Your systems
@@ -85,7 +88,8 @@ Aplikacja, nie gra: brak trudności. Napięcie daje skończona talia: gdy karty 
 - logowanie · later
 
 ## Keep
--
+- element muzyczny *(you said)* · pins: volume 0.4
+- grafika *(you said)*
 
 ## Avoid
 - emotikonki zamiast ikon (ikony rysowane w SVG)

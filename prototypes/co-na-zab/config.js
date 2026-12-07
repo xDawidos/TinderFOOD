@@ -11,7 +11,9 @@ window.CONFIG = {
   search_radius: { value: 3500, min: 500, max: 10000, step: 250 },   // metres around the city centre
   max_places: { value: 400, min: 50, max: 1000, step: 25 },          // how many OSM objects Overpass may return
   deck_size: { value: 60, min: 10, max: 200, step: 5 },              // cards dealt per search, best scored first
-  net_timeout: { value: 25, min: 5, max: 60, step: 1 },              // seconds before falling back to sample places
+  net_timeout: { value: 25, min: 5, max: 60, step: 1 },              // seconds one server may take before it counts as down
+  mirror_stagger: { value: 4, min: 0, max: 15, step: 0.5 },          // seconds before the next Overpass mirror joins the race
+  cache_days: { value: 7, min: 0, max: 60, step: 1 },                // a city's places are reused this long before a fresh search
 
   // --- Queue filter ---
   queue_limit: { value: 15, min: 0, max: 60, step: 1 },              // minutes; "nie chcę czekać" drops places whose usual wait is longer
