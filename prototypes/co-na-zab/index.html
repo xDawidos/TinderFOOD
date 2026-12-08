@@ -92,6 +92,14 @@
   .week table { border-collapse: collapse; margin: 4px 0 2px; }
   .week td { padding: 2px 14px 2px 0; }
   .week tr.today td { color: var(--ink); font-weight: 700; }
+  .gframe { margin-top: 10px; border-radius: 18px; overflow: hidden; border: 3px solid var(--bg); background: var(--bg); box-shadow: 0 6px 16px #0003; }
+  .gframe .gh { display: flex; align-items: center; gap: 8px; padding: 8px 10px 8px 12px; color: #fff; font-weight: 700; font-size: 15px; }
+  .gframe .gh a { margin-left: auto; display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 10px; background: #ffffff1f; color: #fff; text-decoration: none; font-size: 14px; }
+  .gframe .gb { position: relative; height: var(--gh, 220px); border-radius: 14px 14px 15px 15px; overflow: hidden;
+    background: linear-gradient(100deg, #e9eee9 30%, #f7f8f5 50%, #e9eee9 70%) 0 0 / 300% 100%; animation: shimmer 1.4s linear infinite; }
+  .gframe iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .gframe .gwait { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); font-size: 15px; text-align: center; padding: 14px; }
+  @keyframes shimmer { to { background-position: -300% 0; } }
   .ob-spacer { flex: 1; min-height: 18px; }
   .primary { width: 100%; padding: 17px; border-radius: 16px; background: var(--green); color: #fff; font-size: 19px; font-weight: 700;
     box-shadow: 0 6px 18px #0004; }
@@ -327,6 +335,7 @@
 
 <script src="vendor/leaflet.js"></script>
 <script src="config.js"></script>
+<script src="site.js"></script>
 <script>
 'use strict';
 // "Co na ząb?" — Tinder-style swiping for places to eat, built on OpenStreetMap.
@@ -1038,6 +1047,19 @@ function illu(p, size = 120) {
   return `<div class="illu" style="background:radial-gradient(circle at 30% 20%, ${f.color}, ${f.color}cc 60%, #00000055)"><div class="pat" style="background-image:${window.PATTERN}"></div><div class="big">${svg(f.id, size, 'stroke-width="2.2"')}</div></div>`;
 }
 
+// ---- Google Maps Embed: the official frame, skinned around its edge only ---------------------
+/** The owner's embed key from site.js; empty means no Google frame. */
+function gkey() { return (window.SITE && SITE.googleEmbedKey) || ''; }
+/** Google's own place card for p in an iframe. Only the frame is styled: nothing inside is covered, cropped or recoloured. */
+function gEmbedHTML(p, live) {
+  const q = [p.name, p.street, p.city || store.city].filter(Boolean).join(', ');
+  const src = `https://www.google.com/maps/embed/v1/place?key=${encodeURIComponent(gkey())}&q=${encodeURIComponent(q)}&center=${p.lat},${p.lon}&zoom=${Math.round(tune.gembed_zoom)}&language=pl`;
+  return `<div class="gframe" style="--gh:${Math.round(tune.gembed_height)}px"><div class="gh">${logoSVG(22, '#fff')}<span>Oceny i opinie z Google</span>
+    <a href="${gmaps(p)}" target="_blank" rel="noopener">${svg('out', 14)} Otwórz</a></div>
+    <div class="gb">${live ? `<iframe title="Google Maps: ${esc(p.name)}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen src="${esc(src)}"></iframe>`
+      : '<div class="gwait">Ocena Google pojawi się, gdy karta będzie na wierzchu</div>'}</div></div>`;
+}
+
 // ---- Cards --------------------------------------------------------------------------------
 function cardHTML(p, back = false) {
   const g = googleOf(p), revs = allReviews(p), photos = myPhotos(p);
@@ -1054,7 +1076,7 @@ function cardHTML(p, back = false) {
       <div class="meta"><span>${esc(p.kind)}</span><span>· ${distLbl(p)}</span><span class="q ${qc}">${svg(qc === 'high' ? 'wait' : 'quick', 14)} kolejka ~${w} min</span></div>
       ${hoursHTML(p)}
       ${p.street ? `<div class="hours">${esc(p.street)}</div>` : ''}
-      <div class="rate"><div class="src">Google<small>szacunkowo</small></div>${starsHTML(g.v)}<span class="num">${g.v.toFixed(1).replace('.', ',')}</span><span class="cnt">${g.n} ${plural(g.n, 'opinia', 'opinie', 'opinii')}</span></div>
+      ${gkey() ? gEmbedHTML(p, !back) : `<div class="rate"><div class="src">Google<small>szacunkowo</small></div>${starsHTML(g.v)}<span class="num">${g.v.toFixed(1).replace('.', ',')}</span><span class="cnt">${g.n} ${plural(g.n, 'opinia', 'opinie', 'opinii')}</span></div>`}
       <div class="rate"><div class="src">Co na ząb?<small>użytkownicy</small></div>${revs.length ? `${starsHTML(app)}<span class="num">${app.toFixed(1).replace('.', ',')}</span><span class="cnt">${revs.length} ${plural(revs.length, 'opinia', 'opinie', 'opinii')}</span>` : '<span class="cnt">Brak ocen — bądź pierwszy!</span>'}</div>
       <div class="revs"><h4>Ostatnie opinie</h4>${revs.slice(0, 3).map(r => `<div class="rev"><div class="who"><b>${esc(r.who)}</b>${r.me ? '<span class="me">Ty</span>' : ''}${starsHTML(r.stars, 14)}<span>${ago(r.date)}</span></div>${r.text ? `<p>${esc(r.text)}</p>` : ''}</div>`).join('') || '<div class="empty-revs">Nikt jeszcze nie ocenił tego miejsca.</div>'}</div>
     </div></div>`;

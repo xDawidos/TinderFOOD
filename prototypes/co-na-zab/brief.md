@@ -34,6 +34,8 @@ After play: wyświetla się mapa z kanjpami ale knajpy są fikcyjne. Wszystko dz
 After play: problem jest taki, że serwery openmap chyba w ogóle nie odpowidają. Długofalowo planujemy przenieść się na googlemaps API
 After play: dodaj teraz odległości od lokalizacji. po zanzaczeniu miasta jest prośba o info w formie suwaka do jakiej odlegości szukać. Apka pobiera od użytkownika lokalizacje i szuka tylko w podanym obszarze
 After play: dodaj godziny otwarcia w restauracjach i logo. Logo to serduszko przez które przechodzi widelec w stylu strzały amora. Dodaj mockujące zakładanie konta i login też mockujący.
+After play: Stwórz embed wiadomości i bo to legalne akurat to wtedy na nałóż na to skórke CSS (wybrane: Google Maps Embed)
+After play: Ale to nie tak, że kązdy użytkownikma tego używać a tylko z perspektywy serwera ma byctaki klucz
 
 **Pitch:** Tinder dla jedzenia: wpisujesz miasto, mówisz z kim idziesz i na co masz ochotę, i swipe'ujesz prawdziwe knajpy, aż trafisz na match.
 
@@ -80,6 +82,7 @@ Aplikacja, nie gra: brak trudności. Napięcie daje skończona talia: gdy karty 
 - [x] Godziny otwarcia na karcie: „Otwarte · do 22:00”, „zamyka się za 30 min”, „Zamknięte · otwiera jutro o 13:00” i rozwijany tydzień (z OSM opening_hours; przykładowe lokale mają przykładowe godziny)
 - [x] Logo: serce przebite widelcem jak strzałą amora (ekran startowy, pasek górny, ikona karty przeglądarki)
 - [x] Konto demo: ekran powitalny, zakładanie konta i logowanie z walidacją, tryb gościa, wylogowanie, dane osobno dla każdego konta, bez serwera
+- [x] Oceny Google przez oficjalny Google Maps Embed: ramka z kartą lokalu na karcie (tylko na wierzchu), skórka CSS wyłącznie na obramowanie, jeden klucz właściciela w site.js dla wszystkich użytkowników; bez klucza zostaje szacunek
 - [x] Profil: miasto (zmiana), statystyki, poziomy (Głodomór, Odkrywca smaków, Smakosz, Znawca smaków, Lokalny krytyk) z paskiem postępu *(names guessed)*
 
 ## Your systems
@@ -91,7 +94,7 @@ Aplikacja, nie gra: brak trudności. Napięcie daje skończona talia: gdy karty 
 - mapa i link do Google Maps · in the slice
 - ocena i zdjęcia po zjedzeniu · in the slice
 - profil z poziomami · in the slice
-- oceny Google · thin stand-in *(guessed)*
+- oceny Google · in the slice (Google Maps Embed z kluczem; bez klucza szacunek)
 - opinie innych użytkowników · thin stand-in *(guessed)*
 - logowanie · thin stand-in (konto demo bez serwera)
 - godziny otwarcia · in the slice
@@ -106,7 +109,7 @@ Aplikacja, nie gra: brak trudności. Napięcie daje skończona talia: gdy karty 
 ## Out of scope
 - prawdziwe konta na serwerze (logowanie przez internet, reset hasła): needs a server
 - wspólna baza opinii i zdjęć na serwerze: needs a server (na razie przykładowe opinie innych i Twoje w przeglądarce)
-- prawdziwe oceny Google (wymagają klucza Places API): add it as a feature (plan: przejście na Google Maps API, gdy będzie klucz)
+- oceny Google w naszym własnym wyglądzie (Places API, płatne poza limitem): add it as a feature (plan: przejście na Google Maps API)
 - natywna aplikacja na telefon: grow it (na razie strona mobilna w przeglądarce)
 
 ## Build order

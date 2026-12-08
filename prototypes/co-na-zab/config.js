@@ -43,6 +43,8 @@ window.CONFIG = {
   // --- Simulated ratings (stand-ins until Google Places and a server) ---
   google_min: { value: 3.7, min: 1, max: 5, step: 0.1 },             // lowest simulated Google rating
   google_max: { value: 4.8, min: 1, max: 5, step: 0.1 },             // highest simulated Google rating
+  gembed_height: { value: 230, min: 150, max: 450, step: 10 },       // px height of the Google Maps frame on a card
+  gembed_zoom: { value: 17, min: 12, max: 20, step: 1 },             // map zoom inside the Google frame
   sample_reviews: { value: 4, min: 0, max: 8, step: 1 },             // sample reviews from other users per place
 
   // --- Photos ---
